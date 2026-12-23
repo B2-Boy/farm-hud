@@ -659,7 +659,6 @@ function draw(){fix();var ap=document.getElementById("app");ap.className=S.mode=
  var pn=S.pend.length;
  h+='<button class="send go'+(pn?'':' idle')+'" onclick="nap()"><span class="sl"><span class="si">😴</span><span><b>จบวัน · นอนหลับ</b><small>'+(pn?'ส่ง '+pn+' การกระทำให้ AI เล่าเช้าวันใหม่':'ส่งให้ AI เล่าเช้าวันใหม่')+'</small></span></span>'+(pn?'<span class="bd">'+pn+'</span>':'<span class="ar">›</span>')+'</button>';
  if(!owner()||PV===false)h+=gBar();
- h+='<div style="text-align:right;margin-top:8px"><button class="b o" style="padding:6px 10px;font-size:.85em" onclick="armReset()">'+(S.arm?"ยืนยัน?":"รีเซ็ต")+'</button></div>';
  document.getElementById("app").innerHTML=h}
 function hardReset(){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();fix();save();draw()}
 var _draw=draw;draw=function(){try{_draw();navSync()}catch(e){document.getElementById("app").innerHTML='<div style="padding:8px">⚠️ เกิดข้อผิดพลาด: '+String(e.message).replace(/</g,(_a+"lt;"))+'<br><br><button class="b" onclick="hardReset()">ล้างเซฟของแชทนี้แล้วเริ่มใหม่</button></div>'}};
