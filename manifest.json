@@ -7,7 +7,7 @@
     "js": "index.js",
     "css": "style.css",
     "author": "B2-Boy",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "homePage": "https://github.com/B2-Boy/farm-hud",
     "auto_update": true
 }

@@ -68,7 +68,15 @@
       'เช็คอินติดกัน {s} วัน ขยันจนระบบสงสัยว่าไม่มีอย่างอื่นทำหรือเปล่า',
       'เช็คอินวันที่ {s} ติด ระบบจดไว้แล้ว วันไหนลืมก็จะจดด้วย'
     ],
-    missionNew: ['ภารกิจใหม่มาแล้ว ปฏิเสธได้นะ (ปุ่มปฏิเสธยังไม่ได้ติดตั้ง)', 'มีภารกิจใหม่ ระบบคิดมาทั้งคืน จริง ๆ สุ่มเอา'],
+    missionNew: ['ภารกิจใหม่มาแล้ว ไม่อยากทำก็กดปฏิเสธใน 🤖 ได้ ระบบแค่จะมองแรง', 'มีภารกิจใหม่ ระบบคิดมาทั้งคืน จริง ๆ สุ่มเอา'],
+    missionNo: [
+      'ปฏิเสธเรียบร้อย ระบบไม่ได้ร้องไห้ ที่เห็นคือน้ำรดผัก',
+      'รับทราบ โฮสต์ใช้สิทธิ์ขี้เกียจอย่างสง่างาม',
+      'ไม่ทำก็ได้ เหรียญก็ไม่ได้ ยุติธรรมดี',
+      'ปฏิเสธระบบเหรอ ได้ ระบบจะจำไว้... จนถึงพรุ่งนี้เช้า'
+    ],
+    missionNoAll: ['ปฏิเสธครบทุกภารกิจ วันนี้ระบบว่างงาน ขอนั่งมองโฮสต์เฉย ๆ'],
+    missionBack: ['เปลี่ยนใจแล้วเหรอ ระบบรู้อยู่แล้วว่าโฮสต์ตัดใจไม่ลง', 'รับคืนแล้ว ระบบทำเป็นไม่เคยน้อยใจ'],
     missionDone: ['ภารกิจสำเร็จ! รางวัลเข้ากระเป๋าแล้ว', 'ติ๊ง! ทำได้จริงด้วย ระบบเผื่อใจไว้แล้วนะเนี่ย'],
     missionFail: ['ภารกิจเมื่อวานไม่สำเร็จ ระบบไม่โกรธ แค่จดไว้', 'เมื่อวานมีภารกิจค้าง ระบบจะไม่ทวง (ทวงอยู่)']
   };
@@ -220,7 +228,7 @@
     var changed = false;
     ev.forEach(function (e) {
       if (e.t === 'newday') {
-        var missed = (S.sys.missions || []).some(function (m) { return !m.done; });
+        var missed = (S.sys.missions || []).some(function (m) { return !m.done && !m.no; });
         queue.length = 0;          // ข้อความของเมื่อวานไม่ต้องเด้งต่อ (ยังอยู่ในบันทึก)
         showing = false;
         line('newday');
@@ -232,7 +240,7 @@
       }
       if (line(e.t)) changed = true;
       (S.sys.missions || []).forEach(function (m) {
-        if (m.done || m.t !== e.t) return;
+        if (m.done || m.no || m.t !== e.t) return;
         m.c = Math.min(m.n, m.c + e.n);
         changed = true;
         if (m.c < m.n) return;
@@ -275,6 +283,19 @@
     try { rawSave(); draw(); } finally { busy = false; }
   }
 
+  // ---------- ปฏิเสธ / รับคืนภารกิจ ----------
+  function refuse(i, no) {
+    var m = S.sys && S.sys.missions && S.sys.missions[i];
+    if (!m || m.done || !!m.no === no) return;
+    m.no = no;
+    var all = no && S.sys.missions.every(function (x) { return x.no; });
+    m.say = pick(LINES[all ? 'missionNoAll' : no ? 'missionNo' : 'missionBack']);
+    tell(m.say, missionText(m));
+    busy = true;
+    try { rawSave(); } finally { busy = false; }
+    panel();
+  }
+
   // ---------- หน้าต่างระบบ ----------
   function panel() {
     var el = document.getElementById('sysx-panel');
@@ -284,9 +305,12 @@
     h += '<button type="button" class="sysx-check" data-sys="checkin"' + (done ? ' disabled' : '') + '>'
       + (done ? '✅ เช็คอินวันนี้แล้ว · ต่อเนื่อง ' + ci.streak + ' วัน' : '📅 เช็คอินวันนี้ +' + r.coins + ' เหรียญ' + (r.seed ? ' + เมล็ด' : '')) + '</button>';
     h += '<div class="sysx-title">ภารกิจวันนี้ (หมดเวลาตอนนอน)</div>';
-    h += (S.sys.missions || []).map(function (m) {
-      return '<div class="sysx-row' + (m.done ? ' ok' : '') + '"><span>' + (m.done ? '✔️ ' : '▫️ ') + esc(missionText(m)) + '</span><span>'
-        + (m.done ? 'สำเร็จ' : m.c + '/' + m.n + ' · +' + m.r + ' 🪙') + '</span></div>';
+    h += (S.sys.missions || []).map(function (m, i) {
+      var mark = m.done ? '✔️ ' : m.no ? '✖️ ' : '▫️ ';
+      var info = m.done ? 'สำเร็จ' : m.no ? 'ปฏิเสธแล้ว · ไม่ได้รางวัล' : m.c + '/' + m.n + ' · +' + m.r + ' 🪙';
+      var btn = m.done ? '' : '<button type="button" data-sys="' + (m.no ? 'back' : 'no') + '" data-i="' + i + '">' + (m.no ? 'รับคืน' : 'ปฏิเสธ') + '</button>';
+      return '<div class="sysx-row' + (m.done ? ' ok' : m.no ? ' no' : '') + '"><div><span>' + mark + esc(missionText(m)) + '</span><small>' + info + '</small>'
+        + (m.say && !m.done ? '<em>【ระบบ】 ' + esc(m.say) + '</em>' : '') + '</div>' + btn + '</div>';
     }).join('');
     h += '<div class="sysx-title">บันทึกจากระบบ</div><div class="sysx-log">';
     h += S.sys.log.slice().reverse().map(function (x) { return '<div><i>วัน ' + x[0] + '</i> ' + esc(x[1]) + '</div>'; }).join('');
@@ -318,8 +342,11 @@
       + '.sysx-check{width:100%;padding:12px;border:1px solid #5fb283;border-radius:12px;background:#2f6b4a;color:#fff;font:inherit;font-weight:600}'
       + '.sysx-check:disabled{background:#1b2620;border-color:#2c3b32;color:#93a99b}'
       + '.sysx-title{margin:14px 0 6px;color:#93a99b;font-size:.85em}'
-      + '.sysx-row{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;margin-bottom:6px;border:1px solid #2c3b32;border-radius:10px;background:#1b2620}'
-      + '.sysx-row.ok{opacity:.65}.sysx-row span:last-child{white-space:nowrap;color:#f1d58a}'
+      + '.sysx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;margin-bottom:6px;border:1px solid #2c3b32;border-radius:10px;background:#1b2620}'
+      + '.sysx-row>div{min-width:0}.sysx-row span,.sysx-row small,.sysx-row em{display:block}'
+      + '.sysx-row small{color:#f1d58a;font-size:.85em}.sysx-row em{margin-top:4px;color:#8fe3b4;font-style:normal;font-size:.85em}'
+      + '.sysx-row button{flex:none;min-width:76px;padding:8px 10px;border:1px solid #3d5246;border-radius:8px;background:#111915;color:#e6efe8;font:inherit;font-size:.85em}'
+      + '.sysx-row.ok{opacity:.65}.sysx-row.no span{text-decoration:line-through;color:#93a99b}.sysx-row.no small{color:#93a99b}'
       + '.sysx-log div{padding:6px 0;border-bottom:1px solid #223028;font-size:.9em}.sysx-log i{color:#93a99b;font-style:normal;margin-right:4px}';
     document.head.appendChild(css);
     var pop = document.createElement('div');
@@ -334,7 +361,8 @@
       var b = e.target.closest('[data-sys]');
       if (!b) return;
       if (b.dataset.sys === 'close') toggle(false);
-      else { checkin(); panel(); badge(); }
+      else if (b.dataset.sys === 'checkin') { checkin(); panel(); badge(); }
+      else refuse(+b.dataset.i, b.dataset.sys === 'no');
     });
     document.body.append(el, pop);
   }
