@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:transparent;font-family:"Sarabun",system-ui,sans-serif;color:#e6efe8;font-size:14px;line-height:1.45}
+.box{background:#151c18;border:1px solid #2c3b32;border-radius:14px;padding:12px;max-width:560px;margin:4px auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip{border:1px solid #2c3b32;border-radius:999px;padding:2px 10px;background:#1b2620;white-space:nowrap}
+.row{display:flex;justify-content:space-between;color:#93a99b;margin:6px 0 2px}progress{width:100%;height:10px}
+.tabs{display:flex;gap:4px;margin:12px 0 8px}.tab{flex:1;min-width:0;padding:8px 2px;border:1px solid #2c3b32;background:#1b2620;color:#e6efe8;border-radius:8px;font:inherit;font-size:.8em;cursor:pointer;white-space:nowrap}
+.tab.on{background:#2f6b4a;border-color:#5fb283}
+.tb{overflow-x:clip}
+.tb.lst{max-height:400px;overflow-y:auto;overflow-x:hidden}
+.seeds{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding-bottom:6px;margin:0 0 8px;scroll-snap-type:x proximity}
+.sd{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap;border:1px solid #2c3b32;border-radius:999px;background:#1b2620;color:#e6efe8;font:inherit;padding:7px 13px;cursor:pointer}
+.sd small{color:#93a99b}.sd.lock{opacity:.45;cursor:default}.sd:disabled{opacity:.45}.sel{border-color:#5fb283;background:#203128}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.sg{padding:8px;border:1px solid #2c3b32;border-radius:8px;background:#1b2620;color:#e6efe8;font:inherit;cursor:pointer}.sg.on{background:#2f6b4a;border-color:#5fb283}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:330px;margin:0 auto}
+.plot{aspect-ratio:1.35;min-width:0;min-height:0;overflow:hidden;border:2px solid #6b523b;background:#82664a;color:#fff;border-radius:8px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px}
+.plot b{font-size:1.5em;font-weight:400;line-height:1.1}.plot span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.72em;line-height:1.25}
+.plot.wet{background:#6b523b}.plot.rdy{border-color:#e0b043;box-shadow:0 0 0 2px #e0b043}
+.list{display:grid;gap:6px;margin-top:6px}.it{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;border:1px solid #2c3b32;border-radius:8px;padding:7px 9px;background:#1b2620}
+.it small{color:#93a99b;display:block}.hint{color:#93a99b;font-size:.85em;margin:8px 0 4px}
+button.b{background:#2f6b4a;color:#fff;border:0;border-radius:7px;padding:7px 11px;font:inherit;cursor:pointer;white-space:nowrap}
+button.b.o{background:transparent;border:1px solid #2c3b32;color:#e6efe8}button.b.s{background:#a8741a}button:disabled{opacity:.45;cursor:default}
+.hr{letter-spacing:1px;font-size:1.05em}.card{border:1px solid #2c3b32;border-radius:10px;padding:10px;background:#1b2620;margin-bottom:8px}
+.msg{margin-top:8px;color:#7ab0e6;min-height:2.8em;overflow-wrap:anywhere;font-size:.92em}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+html{overflow-x:hidden}body{max-width:100%}.box{min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0 8px}
+.tab{flex:none;padding:9px 0;font-size:1.35em;line-height:1;white-space:nowrap}
+.send{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#2f6b4a,#3f8a62);color:#fff;font:inherit;cursor:pointer;text-align:left}
+.send .sl{display:flex;align-items:center;gap:10px;min-width:0}.send .si{font-size:1.4em}.send b{display:block;font-weight:600}.send small{display:block;opacity:.8;font-size:.8em}
+.send .bd{flex:none;min-width:26px;height:26px;border-radius:999px;background:#e0b043;color:#1b1b1b;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}.send .ar{font-size:1.6em;opacity:.7}
+.send:not(.go){background:#1b2620;border:1px solid #2c3b32}
+@media(prefers-reduced-motion:no-preference){.send.go{animation:pl 2s ease-in-out infinite}}@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(95,178,131,.5)}50%{box-shadow:0 0 0 6px rgba(95,178,131,0)}}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}.sub .b{padding:9px 10px;font-size:.9em;overflow:hidden;text-overflow:ellipsis}
+
+.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.box.mn{background:linear-gradient(180deg,#171d22,#10151a);border-color:#2b3640}
+.mine .fl{font-size:1.4em;font-weight:700}.mine .fl small{font-size:.55em;font-weight:400;color:#8fa0ab;margin-left:6px}
+.mine .eq{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mine .eq span{border:1px solid #2b3640;border-radius:999px;padding:2px 10px;background:#1a222a;font-size:.88em;white-space:nowrap}
+.mine .depth{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}.mine .depth i{height:6px;border-radius:3px;background:#26313a}.mine .depth i.on{background:#e0a93b}.mine .depth i.cp.on{background:#5fb283}
+.mine .risk{border:1px dashed #a8741a;border-radius:10px;padding:7px 10px;background:#1f1a10;color:#f0cf8a;font-size:.9em;margin:8px 0}.mine .risk b{color:#ffd978}
+.mine .scene{border:1px solid #2b3640;border-radius:12px;background:#141b21;padding:14px;text-align:center;margin:8px 0;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.mine .scene .big{font-size:3.2em;line-height:1.1}.mine .scene .t{font-weight:600}.mine .scene .d{color:#9fb0ba;font-size:.92em}
+.mine .scene.bad{border-color:#8a3b3b;background:#1f1416}.mine .scene.good{border-color:#3d6b52;background:#12201a}
+.mine .acts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}.mine .acts.one{grid-template-columns:minmax(0,1fr)}
+.mine .btn{border:0;border-radius:12px;padding:12px 8px;font:inherit;font-weight:600;color:#fff;cursor:pointer;min-width:0}.mine .btn small{display:block;font-weight:400;opacity:.8;font-size:.8em}
+.mine .btn.go{background:linear-gradient(135deg,#a8741a,#d29a2c)}.mine .btn.up{background:#2f6b4a}.mine .btn.ex{background:#26313a}.mine .btn:disabled{opacity:.4;cursor:default}
+.mine .food{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px}
+.mine .fd{flex:0 0 auto;border:1px solid #2b3640;border-radius:999px;background:#1a222a;color:#e8ecea;font:inherit;padding:7px 13px;cursor:pointer;white-space:nowrap}.mine .fd small{color:#e5647c}.mine .fd:disabled{opacity:.4}
+.mine .log{height:4.4em;overflow:hidden;color:#7ab0e6;font-size:.9em;margin-top:8px}
+.mine .loot{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.mine .loot span{background:#1a222a;border:1px solid #2b3640;border-radius:8px;padding:3px 9px}
+@media(prefers-reduced-motion:no-preference){.mine .scene .big{animation:pop .3s ease}}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.dd{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #5fb283;border-radius:10px;background:#1b2620;color:#e6efe8;font:inherit;cursor:pointer;margin-bottom:8px;text-align:left}.dd small{color:#93a99b}
+.ddl{max-height:210px;overflow-y:auto;border:1px solid #2c3b32;border-radius:10px;background:#101713;margin:-4px 0 8px}
+.ddi{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 12px;border:0;border-bottom:1px solid #1f2b24;background:transparent;color:#e6efe8;font:inherit;text-align:left;cursor:pointer}.ddi small{color:#93a99b;white-space:nowrap}.ddi.on{background:#203128}.ddi.off{opacity:.5}.ddi:disabled{cursor:default}
+.send.go.idle{animation:none}
+.tabs{grid-template-columns:repeat(7,minmax(0,1fr))}.tab{font-size:1.2em}
+.bigb{width:100%;padding:16px;font-size:1.15em;border-radius:12px}
+.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}.tab{font-size:1.05em}
+.subs{display:flex;gap:6px;margin:10px 0 8px}.sc{flex:1;min-width:0;position:relative;border:1px solid #2c3b32;background:transparent;color:#e6efe8;border-radius:999px;padding:8px 10px;font:inherit;font-size:.9em;cursor:pointer;white-space:nowrap}.sc.on{background:#203128;border-color:#5fb283}
+.dot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#e5647c;box-shadow:0 0 0 2px #151c18}
+.gbar{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px;padding:6px;background:#151c18;border:1px solid #2c3b32;border-radius:14px;z-index:5}
+.gb{position:relative;border:1px solid transparent;background:#1b2620;color:#e6efe8;border-radius:12px;padding:7px 2px;font:inherit;line-height:1.2;cursor:pointer}.gb b{display:block;font-size:1.3em;font-weight:400}.gb span{font-size:.75em;color:#93a99b}.gb.on{background:#2f6b4a;border-color:#5fb283}.gb.on span{color:#d6efe0}
+.grid.six{grid-template-columns:repeat(6,minmax(0,1fr));max-width:100%}
+.grid.gl{background:linear-gradient(180deg,#16303a,#12251f);border:2px solid #6fb8c9;border-radius:12px;padding:8px;box-shadow:inset 0 0 0 3px rgba(111,184,201,.15)}
+.grid.six .plot{font-size:.58em}.grid.six .plot b{font-size:1.7em}
+.plot.cv{box-shadow:inset 0 0 0 3px rgba(122,176,230,.85)}.plot.sp{background:#23415a;border-color:#7ab0e6}
+.sg small{display:block;color:#b8cfc0;font-size:.78em}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.slot{border:1px dashed #2c3b32;border-radius:10px;padding:8px;min-height:92px;background:#101713}.slot.go{border-style:solid;border-color:#a8741a}.slot.rd{border-style:solid;border-color:#e0b043;background:#1f1a10}
+.lv{border:1px solid #2c3b32;border-radius:10px;padding:9px 10px;margin-top:6px;background:#1b2620}.lv.cur{border-color:#5fb283;background:#203128}.lv.lock{opacity:.6}.lv small{display:block;color:#93a99b}
+.furg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}.fs{aspect-ratio:1;border:1px dashed #2c3b32;border-radius:10px;background:#101713;color:#e6efe8;font:inherit;font-size:1.6em;cursor:pointer;display:flex;align-items:center;justify-content:center}.fs.lk{opacity:.35}
+.meter{height:10px;border-radius:6px;background:#26313a;overflow:hidden}.meter i{display:block;height:100%;background:#e5a0b0}
+
+/* v17 layout: farm page fits without an inner scrollbar */
+.grid.six .plot{aspect-ratio:1}
+.bars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.bars>div{min-width:0}.bars .row{font-size:.9em;margin:4px 0 2px;white-space:nowrap}.bars .row span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:379px){.bars{grid-template-columns:minmax(0,1fr)}.bars .row{font-size:1em;margin:6px 0 2px}}
+.subs{margin:8px 0 6px}.sc{padding:6px 10px}
+.dd{padding:8px 12px;margin-bottom:6px}
+.seg{margin-bottom:6px}.sg{padding:7px 8px}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;font-size:.8em}
+.seg4 .sg{padding:7px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:.8em}
+.seg3 .sg{padding:7px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.seg4 .l1{display:none}
+@media(min-width:540px){.seg4 .l1{display:inline}.seg4 .l2{display:none}}
+</style><style>#app.box{border:0;border-radius:0;margin:0;max-width:none;min-height:100vh;padding:10px 10px 14px}#app.box:has(.gbar){padding-bottom:96px}#app .gbar{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 16px #000a}</style></head><body>
+<div class="box" id="app">⏳ กำลังโหลด UI...</div>
+<script>window.onerror=function(m,s,l){var a=document.getElementById("app");if(a&&a.textContent.indexOf("⏳")==0&&String(m).indexOf("ResizeObserver")<0)a.innerHTML="⚠️ UI เริ่มทำงานไม่ได้: "+String(m).replace(/</g,(String.fromCharCode(38)+"lt;"))+" (บรรทัด "+l+")"};</script>
+<script>var _q=String.fromCharCode(34),_a=String.fromCharCode(38);
+var UM="{"+"{user}}";
+var C={veg:{n:"ผักกาด",e:"🥬",d:3,buy:8,sell:22,xp:12,u:1},rice:{n:"ข้าวสาลี",e:"🌾",d:5,buy:15,sell:40,xp:20,u:1},carrot:{n:"แครอท",e:"🥕",d:4,buy:12,sell:30,xp:15,u:2},tomato:{n:"มะเขือเทศ",e:"🍅",d:5,buy:14,sell:36,xp:18,u:3},corn:{n:"ข้าวโพด",e:"🌽",d:6,buy:18,sell:48,xp:24,u:4},potato:{n:"มันฝรั่ง",e:"🥔",d:5,buy:16,sell:42,xp:21,u:5},pumpkin:{n:"ฟักทอง",e:"🎃",d:7,buy:28,sell:70,xp:32,u:6},chili:{n:"พริก",e:"🌶️",d:6,buy:22,sell:58,xp:28,u:7},eggplant:{n:"มะเขือม่วง",e:"🍆",d:6,buy:25,sell:62,xp:30,u:8},cabbage:{n:"กะหล่ำปลี",e:"🥦",d:8,buy:26,sell:66,xp:31,u:9},fruit:{n:"แตงโม",e:"🍉",d:7,buy:30,sell:75,xp:35,u:10},grape:{n:"องุ่น",e:"🍇",d:14,buy:60,sell:80,xp:45,u:8,g:1,rg:7}};
+Object.keys(C).forEach(function(k){C[k].a=Math.round(C[k].sell/4)});
+var SS={veg:[0,2,3],rice:[0,1,2],carrot:[0,3],tomato:[1],corn:[1,2],potato:[0,2,3],pumpkin:[2],chili:[1],eggplant:[1,2],cabbage:[0,3],fruit:[1],grape:[0,1,2,3]};
+Object.keys(C).forEach(function(k){C[k].s=SS[k]});
+var SI=["🌸","☀️","🍂","❄️"];
+function sn(){return Math.floor((S.day-1)/14)%4}
+function sl(){return 14-((S.day-1)%14)}
+function IN(k){return C[k].s.indexOf(sn())>=0}
+function si(k){return C[k].g?"🏡":C[k].s.map(function(i){return SI[i]}).join("")}
+var P={s:{n:"ยาบำรุงเล็ก",e:"🧪",buy:25,en:25},b:{n:"ยาบำรุงกำลัง",e:"⚗️",buy:60,en:60}};
+var N={
+el:{n:"เอเลนอร์",e:"👩‍⚕️",rom:1,sp:"",love:["veg", "carrot"],like:["tomato", "cabbage"],perk:"ผักและยาฟื้นพลังงานกับเลือดได้เพิ่ม 20%",bg:"เอเลนอร์เคยทำงานโรงพยาบาลใหญ่แต่ลาออกหลังเหตุการณ์ที่ทำให้เสียความมั่นใจ และเก็บจดหมายจากอดีตหัวหน้าไว้โดยไม่เคยเปิดอ่าน",t:["อย่าฝืนร่างกายนะ พักบ้างก็ได้", "ผักสดจากไร่คุณทำให้ชาสมุนไพรของฉันอร่อยขึ้นอีก", "วันที่ฝนตกแบบนี้ ฉันชอบนั่งอ่านหนังสือเงียบ ๆ ที่คลินิก"]},
+th:{n:"โธมัส",e:"🔨",rom:1,sp:"",love:["potato", "pumpkin"],like:["corn", "rice"],perk:"",bg:"โธมัสเคยตั้งใจออกจากหุบเขาไปทำงานในเมืองใหญ่ แต่ต้องยกเลิกเพราะแม่ป่วย และเลือกอยู่ต่อเพราะผูกพันกับโรงไม้ของครอบครัว",t:["งานไม้ต้องใจเย็น เร่งไม่ได้", "ถ้าบ้านคุณมีอะไรพัง บอกได้", "...ขอบใจนะ ที่แวะมา"]},
+ml:{n:"เหม่ยหลิน",e:"🏮",rom:1,sp:"",love:["rice", "cabbage"],like:["veg", "chili"],perk:"ซื้อเมล็ดพันธุ์ถูกลง 10%",bg:"เหม่ยหลินแอบเก็บเงินเพื่อเปิดร้านของตัวเองใน Harbor Town แต่ยังไม่กล้าบอกครอบครัว",t:["ผักสดแบบนี้ ฉันรับซื้อในราคายุติธรรมเลยนะ", "ชาอู่หลงร้อน ๆ สักถ้วยไหม", "ต่อราคาเก่งนี่ แต่ฉันก็ไม่ยอมง่าย ๆ หรอก"]},
+sf:{n:"โซเฟีย",e:"🥐",rom:1,sp:"",love:["fruit", "pumpkin"],like:["carrot", "corn"],perk:"ทำอาหารไม่เสียพลังงาน",bg:"โซเฟียฝันอยากเปิดร้านเบเกอรี่ในเมืองใหญ่ แต่กลัวว่าการจากไปจะทำให้คนในหมู่บ้านผิดหวัง",t:["ขนมอบใหม่ ลองชิมก่อนไหม!", "ฉันตื่นตีสี่ครึ่งทุกวันแหละ ชินแล้ว", "ถ้ามีแตงโมสด ๆ ฉันจะทำทาร์ตให้เลย"]},
+ar:{n:"อรุณ",e:"🎣",rom:1,sp:"",love:["rice", "fruit"],like:["chili", "eggplant"],perk:"ตกปลาได้ปลาเพิ่ม +1 (30%)",bg:"อรุณเคยจับปลาหายากใน Silver Lake ได้แต่ปล่อยกลับเพราะมันบาดเจ็บ และไม่เคยเล่าให้ใครฟังเพราะกลัวคนอื่นออกไปตามจับ",t:["วันนี้ปลากัดดี ไปตกด้วยกันไหม", "ข้าวผัดต้องใส่พริกนะ ไม่งั้นจืด!", "ตื่นสายอีกแล้วเหรอ ... ล้อเล่นน่า"]},
+vk:{n:"วิคเตอร์",e:"⚒️",rom:1,sp:"",love:["potato", "corn"],like:["chili", "pumpkin"],perk:"ค่าตีเหล็กลด 15%",bg:"วิคเตอร์เคยทำงานโรงงานในเมืองอุตสาหกรรมจนเกิดอุบัติเหตุทำให้เพื่อนร่วมงานบาดเจ็บ จึงลาออกมาอยู่ที่นี่และไม่อยากทำงานเสี่ยงอีก",t:["เครื่องมือห่วย ๆ ก็ได้ผลห่วย ๆ", "พูดน้อย ๆ ก็ได้ ฉันไม่ว่า", "ฝีมือใช้ได้ ไม่เลวเลย"]},
+hn:{n:"ฮานะ",e:"🌸",rom:1,sp:"",love:["fruit", "veg"],like:["cabbage", "rice"],perk:"เก็บเกี่ยวมีโอกาสได้โบนัส +1 เพิ่ม (50%)",bg:"ฮานะได้รับจดหมายจากญาติที่ญี่ปุ่นให้กลับไปดูแลสวนของครอบครัว แต่ยังไม่แน่ใจว่าจะกลับหรืออยู่ต่อ",t:["ดอกไม้เหมือนคน ต้องคอยดูแลทุกวัน", "ฝนปรอย ๆ แบบนี้ฉันชอบที่สุดเลย", "ขะ...ขอบคุณนะคะ"]},
+dn:{n:"แดเนียล",e:"🤠",rom:1,sp:"",love:["carrot", "corn"],like:["potato", "cabbage"],perk:"ผลผลิตสัตว์มีโอกาสเพิ่ม +1 (30%)",bg:"ฟาร์มของแดเนียลมีปัญหาการเงินหลังพ่อเสียชีวิต เขาแอบขายอุปกรณ์เก่าเพื่อซื้ออาหารสัตว์โดยไม่อยากให้ใครรู้",t:["สัตว์ในไร่สุขภาพดีก็พอใจแล้ว", "ถ้าว่างมาลองขี่ม้าด้วยกันไหม", "ไร่มันก็มีขึ้นมีลงล่ะนะ ผมยังไหว"]},
+mg:{n:"มาร์กาเร็ต",e:"🧶",rom:1,sp:"",love:["pumpkin", "carrot"],like:["tomato", "rice"],perk:"",bg:"มาร์กาเร็ตเก็บจดหมายจากสามีที่เขียนไว้ก่อนเสียชีวิตซึ่งเกี่ยวกับฟาร์มเก่าของ "+UM+" และยังไม่แน่ใจว่าควรเปิดเผยหรือไม่",t:["แวะมาคุยบ่อย ๆ นะจ๊ะ โรงแรมเงียบเหงาตอนไม่มีแขก", "ข่าวนี้ฉันรู้มาจากชาวบ้านเมื่อเช้าเลย", "กินข้าวให้อิ่มก่อนนะ ผอมไปแล้ว"]},
+lc:{n:"ลูคัส",e:"🚂",rom:1,sp:"",love:["corn", "fruit"],like:["veg", "potato"],perk:"",bg:"ลูคัสแอบสมัครงานกับบริษัทเดินรถไฟในเมืองใหญ่และรอจดหมายตอบกลับ แต่ยังไม่กล้าบอกใครเพราะกลัวต้องจากบ้านเกิด",t:["พัสดุของคุณมาถึงแล้ว! อ๊ะ...เกือบทำหล่น", "ผมอยากไปให้ทั่วโลกสักวัน", "อย่าเพิ่งเรียกผมว่าเด็กนะ!"]},
+ad:{n:"เอเดรียน",e:"🍽️",rom:1,sp:"",love:["tomato", "eggplant"],like:["veg", "pumpkin"],perk:"รับซื้อผลผลิตแพงขึ้น 10%",bg:"เอเดรียนเคยปฏิเสธข้อเสนอเป็นหัวหน้าเชฟโรงแรมหรูในเมืองใหญ่ด้วยเหตุผลส่วนตัวที่ไม่เคยเล่า และเก็บจดหมายเสนองานไว้ในลิ้นชัก",t:["วัตถุดิบดี อาหารถึงจะดี คุณเข้าใจใช่ไหม", "อย่าเพิ่งเข้าครัวฉัน...ก็ได้ ถ้าขออนุญาต", "ผักที่คุณส่งมา สดใช้ได้"]},
+is:{n:"อิซาเบลล่า",e:"📷",rom:1,sp:"",love:["fruit", "tomato"],like:["carrot", "veg"],perk:"",bg:"อิซาเบลล่ากำลังรวบรวมภาพถ่ายชาวเมืองทำอัลบั้มประวัติศาสตร์ และมีภาพเก่าใบหนึ่งที่เกี่ยวข้องกับฟาร์มของ "+UM+"",t:["ยืนนิ่ง ๆ แสงตรงนี้สวยพอดี!", "ภาพถ่ายเก็บเวลาไว้ได้นะ รู้ไหม", "อ๊ะ ขอโทษที ถ่ายไปก่อนบอก"]},
+gb:{n:"กาเบรียล",e:"⛏️",rom:1,sp:"",love:["potato", "pumpkin"],like:["carrot", "corn"],perk:"ขุดแร่ในเหมืองได้เพิ่ม +1 (40%)",bg:"กาเบรียลพบโพรงหินลึกลับในเหมืองที่มีแร่ชนิดที่ไม่เคยพบ แต่ยังไม่รายงานจนกว่าจะตรวจสอบความปลอดภัย",t:["ลงเหมืองต้องมีสติเสมอ", "ซุปร้อน ๆ ช่วยได้ทุกเรื่อง", "...คุณไม่ต้องถามเรื่องครอบครัวผมหรอก"]},
+ol:{n:"โอลิเวีย",e:"🎹",rom:1,sp:"",love:["tomato", "fruit"],like:["veg", "rice"],perk:"",bg:"โอลิเวียได้รับจดหมายจากครอบครัวให้กลับไปแต่งงานกับชายที่ครอบครัวเลือกให้ แต่เธอไม่ต้องการและยังไม่ได้ตอบ",t:["คืนนี้ดาวเต็มฟ้า เล่นเพลงเบา ๆ ดีไหม", "เสียงทะเลาะกัน...ฉันไม่ชอบเลย", "ขอบคุณที่ฟังนะคะ"]},
+sb:{n:"ซามูเอล",e:"🎩",rom:0,sp:"คลาร่า",love:["rice", "cabbage"],like:["potato", "corn"],perk:"รางวัลเควสต์ประจำสัปดาห์ +25%",bg:"ซามูเอลกำลังเจรจากับบริษัทเมืองใหญ่ที่ต้องการซื้อที่ดินสร้างโรงงาน และยังตัดสินใจไม่ได้เพราะกระทบเกษตรกร",t:["ชุมชนนี้ต้องเติบโตโดยไม่ทิ้งรากเหง้า", "ฟาร์มของคุณทำให้เมืองเราน่าอยู่ขึ้น", "คุณมีความเห็นเรื่องการพัฒนาเมืองบ้างไหม"]},
+cb:{n:"คลาร่า",e:"📚",rom:0,sp:"ซามูเอล",love:["veg", "carrot"],like:["tomato", "fruit"],perk:"ได้ EXP เพิ่ม 10%",bg:"คลาร่ารู้เรื่องที่สามีเจรจาขายที่ดินสร้างโรงงานและไม่เห็นด้วย แต่ยังไม่กล้าพูดตรง ๆ",t:["อ่านหนังสือให้มากเข้านะ", "เด็ก ๆ ชอบมาชมฟาร์มคุณเสมอ", "การศึกษาคืออนาคตของหุบเขานี้"]},
+hm:{n:"เฮนรี่",e:"💊",rom:0,sp:"เอลิซาเบธ",love:["cabbage", "carrot"],like:["veg", "tomato"],perk:"ยาบำรุงถูกลง 20%",bg:"เฮนรี่กำลังพยายามสร้างสูตรยาสมุนไพรที่เคยใช้รักษาคนในครอบครัวขึ้นใหม่ เพราะสูตรเดิมหายไปหลายส่วน",t:["ยาที่ดีเริ่มจากความเข้าใจ ไม่ใช่ความเชื่อ", "สมุนไพรจากไร่คุณ ขอศึกษาหน่อยได้ไหม", "(ทำหน้าเคร่งขรึม แต่จริงๆ แค่กำลังคิด)"]},
+em:{n:"เอลิซาเบธ",e:"💐",rom:0,sp:"เฮนรี่",love:["veg", "pumpkin"],like:["carrot", "cabbage"],perk:"",bg:"เอลิซาเบธเคยฝันอยากเปิดร้านดอกไม้ใหญ่แต่ละทิ้งไปหลังแต่งงาน และเริ่มคิดอยากกลับมาทำอีกครั้ง",t:["ดอกไม้แห้งชุดนี้ทำใหม่ ชอบไหม", "วันนี้เหนื่อยไหม มานั่งพักก่อน", "ฉันกับเฮนรี่ดีใจที่มีเพื่อนบ้านแบบคุณ"]},
+pw:{n:"ปีเตอร์",e:"🥛",rom:0,sp:"โรส",love:["pumpkin", "corn"],like:["potato", "cabbage"],perk:"พืชมีโอกาสโตเร็วขึ้นเพิ่ม (15% ต่อคืน)",bg:"ปีเตอร์พยายามคิดสูตรชีสใหม่แต่ยังไม่สำเร็จ และแอบกลัวว่ากิจการจะสู้สินค้าจากเมืองใหญ่ไม่ได้",t:["นมสดเช้านี้ยังอุ่นอยู่เลย!", "ชีสสูตรนี้ล้มเหลวอีกแล้ว...ฮ่า ๆ", "ครอบครัวสำคัญที่สุดนะ รู้ไหม"]},
+rw:{n:"โรส",e:"🧵",rom:0,sp:"ปีเตอร์",love:["pumpkin", "tomato"],like:["fruit", "eggplant"],perk:"ได้เหรียญ +15 ทุกเช้า",bg:"โรสเคยปฏิเสธคำเชิญเข้าแข่งขันออกแบบเสื้อผ้าในเมืองใหญ่เพราะต้องดูแลครอบครัว และเริ่มเสียใจที่ไม่ได้ลอง",t:["เสื้อตัวนั้นสีไม่เข้ากับคุณเลย ลองตัวใหม่ไหม", "ผ้าลูกไม้ชิ้นนี้พิเศษมากนะ", "ปีเตอร์ก็ชอบงอแงเรื่องเสื้อ แต่ฉันรักเขานะ"]}};
+var SE=["ใบไม้ผลิ","ร้อน","ใบไม้ร่วง","หนาว"],WE=["☀️ แจ่มใส","⛅ มีเมฆ","🌧️ ฝนตก","🌬️ ลมแรง"];
+var HUD=null;try{HUD=window.parent.FarmHud||null}catch(e){}
+var KEY="farmUI_v2";try{var cid=window.parent.SillyTavern.getContext().chatId;if(cid)KEY+="_"+cid}catch(e){}
+function E(){return[0,0,0,0,0,0,0,0,0].map(function(){return null})}
+function fresh(){return{he:{},ev:null,meal:{},buf:null,mode:"farm",eq:{w:1,a:1,p:1},ore:{cu:0,fe:0,au:0},maxfl:0,m:null,day:1,coins:50,en:100,xp:0,lv:1,w:0,sel:"rice",tab:"plot",fi:0,fields:[E(),E()],seeds:{rice:1,veg:2},prod:{},pot:{s:0,b:0},hp:{bl:0,ml:0,kr:0,fa:0},gd:{},td:{},npc:"el",q:null,pend:[],up:"",arm:false,msg:"แตะแปลงว่างเพื่อปลูก แตะอีกครั้งเพื่อรดน้ำ"}}
+var S=fresh();try{var raw=(HUD&&HUD.load())||localStorage.getItem(KEY)||(HUD?null:localStorage.getItem("farmUI_v1"));if(raw)S=JSON.parse(raw)}catch(e){}
+function U(){return Object.keys(C).filter(function(k){return C[k].u<=S.lv})}
+function hs(k){return Math.min(10,Math.floor(S.hp[k]/20))}
+function pk(k){return hs(k)>=3}
+function bp(k){return Math.round(C[k].buy*(pk("ml")?0.9:1))}
+function sp(k){return Math.round(C[k].sell*(pk("ad")?1.1:1)*(bf("sell")?1.15:1)*(has("fridge")?1.05:1))}
+function pp(k){return Math.round(P[k].buy*(pk("hm")?0.8:1))}
+function newQ(){var u=U().filter(function(k){return IN(k)&&!C[k].g});if(!u.length)u=U().filter(function(k){return!C[k].g});var k=u[Math.floor(Math.random()*u.length)],n=3+Math.floor(Math.random()*6);S.q={wk:Math.floor((S.day-1)/7),k:k,n:n,r:Math.round(C[k].sell*n*1.5),xp:30+n*10,done:false}}
+function fix(){S.bk=S.bk||{50:false,100:false};S.pets=S.pets||{dog:null,cat:null};S.pnm=S.pnm||"";S.spr=S.spr||{basic:0,quality:0};S.fm=S.fm||"plant";S.sps=S.sps||"basic";S.fer=S.fer||{lv:0,slots:[]};S.hl=S.hl||0;S.furn=S.furn||[];S.fp=S.fp||"bed";if(S.fields&&S.fields.length>3)S.fields.length=3;if(!(S.fi>=0&&S.fi<=2))S.fi=0;S.sb=S.sb||{};S.navMin=!!S.navMin;S.an=S.an||[];S.coop=S.coop||0;S.barn=S.barn||0;S.feed=S.feed||0;S.pet=!!S.pet;S.fl=S.fl||1;S.fx=S.fx||0;S.ml=S.ml||1;S.mx=S.mx||0;S.rod=S.rod||1;S.kids=S.kids||[];S.kn=S.kn||"";S.kg=S.kg||"";S.wd=S.wd||0;S.fc=S.fc||null;S.plan=S.plan||null;S.newKid=!!S.newKid;S.he=S.he||{};S.meal=S.meal||{};if(S.buf&&!RC[S.buf.id])S.buf=null;S.eq=S.eq||{w:1,a:1,p:1};S.ore=S.ore||{cu:0,fe:0,au:0};S.maxfl=S.maxfl||0;S.mode=S.mode||"farm";if(S.mode=="mine"&&!S.m)S.mode="farm";
+ if(!S.fields){S.fields=[S.plots||E(),E()];delete S.plots}
+ if(S.fi==null)S.fi=0;S.seeds=S.seeds||{};S.prod=S.prod||{};S.pot=S.pot||{s:0,b:0};S.hp=S.hp||{bl:0,ml:0,kr:0,fa:0};Object.keys(N).forEach(function(k){if(S.hp[k]==null)S.hp[k]=0});S.fest=S.fest||null;S.eng=S.eng||null;S.sp=S.sp||null;S.ring=!!S.ring;S.gd=S.gd||{};S.td=S.td||{};S.npc=S.npc||"el";
+ Object.keys(C).forEach(function(k){if(S.seeds[k]==null)S.seeds[k]=0;if(S.prod[k]==null)S.prod[k]=0});
+ if(!C[S.sel]||C[S.sel].u>S.lv)S.sel="veg";if(!IN(S.sel)&&S.fi!=2){var av=U().filter(IN);if(av.length)S.sel=av[0]}if(C[S.sel]&&C[S.sel].g&&S.fi!=2){var av2=U().filter(function(k){return IN(k)&&!C[k].g});if(av2.length)S.sel=av2[0]}if(!N[S.npc])S.npc="el";if(S.sp&&!N[S.sp])S.sp=null;if(S.eng&&!N[S.eng.k])S.eng=null;if(["plot","shop","bag","npc","quest","animal","fish","mine","fer","house","fam"].indexOf(S.tab)<0)S.tab="plot";if(S.q&&!C[S.q.k])S.q=null;if(!S.q)newQ()}
+function save(){try{if(HUD)HUD.save(JSON.stringify(S),hudStatus());else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function hudStatus(){try{var m=(S.sys&&S.sys.missions)||[];return statusText()+(m.length?" ภารกิจจากระบบวันนี้: "+m.map(function(x){return(window.SYS?SYS.name(x):x.t)+(x.done?" (สำเร็จ)":" (ยังไม่สำเร็จ)")}).join(", "):"")}catch(e){return""}}
+function say(t,note){S.msg=t+(S.up?" "+S.up:"");S.up="";if(note)S.pend.push(note);save();draw()}
+function cost(n){if(S.en<n){S.msg="พลังงานไม่พอ กินของหรือไปนอนพักก่อนนะ";save();draw();return false}S.en-=n;return true}
+function gain(x){x=Math.round(x*(pk("cb")?1.1:1)*expMul());S.xp+=x;while(S.xp>=S.lv*100){S.xp-=S.lv*100;S.lv++;S.pend.push("ฟาร์มเลื่อนเป็น Lv."+S.lv);var nn=Object.keys(C).filter(function(k){return C[k].u==S.lv}).map(function(k){return C[k].n});S.up=(S.up?S.up+" ":"")+"🎉 เลเวลอัพ Lv."+S.lv+(nn.length?" ปลดล็อก: "+nn.join(", "):"");if(nn.length)S.pend.push("ปลดล็อกพืชใหม่ "+nn.join(", "))}}
+function tb(t){S.dd=false;S.tab=t;var g=grpOf(t);if(g)S.sb[g.id]=t;save();draw()}function tdd(){S.dd=!S.dd;save();draw()}
+function ps(k){S.dd=false;if(C[k].g&&S.fi!=2){S.msg=C[k].n+"ปลูกได้เฉพาะในเรือนกระจกเท่านั้น (เลือกแท็บเรือนกระจกก่อน)";save();draw();return}if(!IN(k)&&S.fi!=2){S.msg=C[k].n+"ปลูกได้เฉพาะฤดู "+si(k)+" ตอนนี้เป็นฤดู"+SE[sn()];save();draw();return}S.sel=k;save();draw()}function fs(i){S.fi=+i;save();draw()}function np(k){S.dd=false;S.npc=k;save();draw()}
+function tap(i){S.dd=false;var f=S.fields[S.fi],p=f[i],gh=S.fi==2,w=(gh?"เรือนกระจก":"แปลงผักที่ "+(S.fi+1))+" ช่อง "+(+i+1);
+ if(S.fm=="spr"){if(p){say("ช่องนี้ไม่ว่าง");return}if(!S.spr[S.sps]){say("ไม่มี"+SP[S.sps].n+" ไปทำที่ 🎒 ของ › 🛒 ร้านค้า");return}S.spr[S.sps]--;f[i]={s:S.sps};sprWet();say("วาง"+SP[S.sps].n+" "+w+" ("+SP[S.sps].r+")","วาง"+SP[S.sps].n+" "+w);return}
+ if(S.fm=="pick"){if(p&&p.s){S.spr[p.s]++;f[i]=null;say("เก็บ"+SP[p.s].n+"คืนเข้าคลัง")}else say("แตะที่สปริงเกอร์เพื่อเก็บคืน");return}
+ if(S.fm=="up"){if(p&&p.c){if(!cost(1))return;var nm=C[p.c].n;f[i]=null;say("✂️ ถอน"+nm+"ออกแล้ว ("+w+" · เมล็ดไม่คืน)","ถอน"+nm+" "+w)}else say("แตะที่ต้นพืชเพื่อถอนออก");return}
+ if(p&&p.s){say("นี่คือสปริงเกอร์ ไปโหมด 🧰 เก็บสปริงเกอร์ เพื่อเก็บคืน");return}
+ if(!p){if(!S.seeds[S.sel]){say("เมล็ด"+C[S.sel].n+"หมด ไปซื้อที่ร้านได้");return}
+  if(C[S.sel].g&&!gh){say(C[S.sel].n+"ปลูกได้เฉพาะในเรือนกระจกเท่านั้น");return}if(!gh&&!IN(S.sel)){say(C[S.sel].n+"ไม่ใช่ฤดูของมัน ปลูกไม่ได้ (เรือนกระจกปลูกได้ทุกฤดู)");return}var warn=(!gh&&sl()<C[S.sel].d)?" ⚠️ อาจโตไม่ทันก่อนเปลี่ยนฤดู":"";if(!cost(ec(5)))return;S.seeds[S.sel]--;var cvd=!!covSet(S.fi)[i];f[i]={c:S.sel,g:0,w:(S.w==2&&!gh)||cvd};say("ปลูก"+C[S.sel].n+" "+w+warn+((S.w==2&&!gh)?" (ฝนรดน้ำให้แล้ว)":cvd?" (สปริงเกอร์รดให้แล้ว)":""),"ปลูก"+C[S.sel].n+" "+w)}
+ else if(p.g>=C[p.c].d){if(!cost(ec(4)))return;var bn=R(1,2)+(bf("yield")?1:0)+(pk("hn")&&Math.random()<.5?1:0),by=1+bn;S.prod[p.c]+=by;if(C[p.c].rg){p.g=C[p.c].d-C[p.c].rg}else f[i]=null;gain(C[p.c].xp);say("เก็บเกี่ยว"+C[p.c].n+"ได้ "+by+" ชิ้น (โบนัส +"+bn+")"+(C[p.c].rg?" · ออกผลอีกใน "+C[p.c].rg+" วัน":""),"เก็บเกี่ยว"+C[p.c].n+" "+w+" ได้ "+by+" ชิ้น")}
+ else if(!p.w){if(!cost(ec(3)))return;p.w=true;say("รดน้ำ "+w,"รดน้ำ "+w)}
+ else say((S.w==2&&!gh)?"ฝนตกอยู่ ฝนรดน้ำให้แล้ว ไม่ต้องรดเอง ประหยัดแรงไปเลย":"ช่องนี้รดน้ำแล้ว รอให้โตตอนพรุ่งนี้")}
+
+function sleep(){var os=sn();S.day++;S.en=100;S.w=Math.floor(Math.random()*4);S.gd={};S.td={};var rain=S.w==2;
+ var bm="";if(S.buf){S.buf.d--;if(S.buf.d<=0){bm=" 🍽️ บัฟจาก"+RC[S.buf.id].n+"หมดแล้ว";S.buf=null}}genEv();festTick();wedTick();kidTick();var am=anTick();var pt=petTick()+homeTick();var nt=nightTick();var kw=kidWork();if(pk("rw"))S.coins+=15;var chg=sn()!=os,wd=0;S.fields.forEach(function(f,fi){f.forEach(function(p,i){if(p&&p.c){if(chg&&fi!=2&&p.g<C[p.c].d&&!IN(p.c)){f[i]=null;wd++;return}if(p.w&&p.g<C[p.c].d){p.g++;if(pk("pw")&&Math.random()<.15&&p.g<C[p.c].d)p.g++}p.w=rain&&fi!=2}})});var sw=sprWet();spouseHelp(rain);var fr=ferTick();
+ var ex=chg?" 🍃 เข้าสู่ฤดู"+SE[sn()]+(wd?" 🥀 พืช "+wd+" ต้นเหี่ยวเพราะไม่ใช่ฤดู":""):"";if(Math.floor((S.day-1)/7)!=S.q.wk){ex+=S.q.done?"":" เควสต์สัปดาห์ก่อนหมดเวลา";newQ();ex+=" 📜 มีเควสต์ประจำสัปดาห์ใหม่!"}
+ say("เช้าวันใหม่ วันที่ "+S.day+(rain?" 🌧️ ฝนตกวันนี้ ฝนรดน้ำให้แปลงนอกบ้านแล้ว ไม่ต้องรดเอง"+(S.fields[2]?" (เรือนกระจกต้องรดเองหรือใช้สปริงเกอร์)":""):"")+ex+bm+am+pt+nt+kw+fr+(sw?" 💧 สปริงเกอร์รดให้ "+sw+" ช่อง":"")+(S.ev?" 📣 "+S.ev.t:""),"นอนหลับ ข้ามไปวันที่ "+S.day+" อากาศ"+WE[S.w].slice(2)+(chg?" เข้าสู่ฤดู"+SE[sn()]+(wd?" พืชเหี่ยว "+wd+" ต้น":""):""))}
+function buy(k){if(C[k].u>S.lv)return;if(S.coins<bp(k)){say("เงินไม่พอ");return}S.coins-=bp(k);S.seeds[k]++;say("ซื้อเมล็ด"+C[k].n+" -"+bp(k),"ซื้อเมล็ด"+C[k].n)}
+function sell(k){if(!S.prod[k]){say("ไม่มี"+C[k].n+"ให้ขาย");return}S.prod[k]--;S.coins+=sp(k);gain(5);say("ขาย"+C[k].n+" +"+sp(k),"ขาย"+C[k].n)}
+function buyp(k){if(S.coins<pp(k)){say("เงินไม่พอ");return}S.coins-=pp(k);S.pot[k]++;say("ซื้อ"+P[k].n+" -"+pp(k),"ซื้อ"+P[k].n)}
+function eat(k){if(!S.prod[k])return;if(S.en>=100){say("พลังงานเต็มแล้ว ยังไม่ต้องกิน");return}S.prod[k]--;S.en=Math.min(100,S.en+hv(C[k].a));say("กิน"+C[k].n+" พลังงาน +"+hv(C[k].a),"กิน"+C[k].n+"เพื่อเพิ่มแรง")}
+function drink(k){if(!S.pot[k])return;if(S.en>=100){say("พลังงานเต็มแล้ว ยังไม่ต้องดื่ม");return}S.pot[k]--;S.en=Math.min(100,S.en+hv(P[k].en));say("ดื่ม"+P[k].n+" พลังงาน +"+hv(P[k].en),"ดื่ม"+P[k].n)}
+function addhp(k,x){var b=hs(k);S.hp[k]=Math.min(200,S.hp[k]+x);if(hs(k)>b)S.up=(S.up?S.up+" ":"")+"💗 ความสัมพันธ์กับ"+N[k].n+"ถึง "+hs(k)+" หัวใจ"+(hs(k)==3?" ปลดล็อกสิทธิพิเศษ":"")}
+function talk(k){if(S.td[k]){say(N[k].n+"ยิ้มให้ เราคุยกันวันนี้แล้ว");return}S.td[k]=1;addhp(k,3);say(N[k].e+" "+N[k].n+": "+_q+N[k].t[Math.floor(Math.random()*3)]+_q,"คุยกับ"+N[k].n)}
+function gift(c){var k=S.npc,n=N[k];if(S.gd[k]){say("วันนี้ให้ของขวัญ"+n.n+"ไปแล้ว");return}if(!S.prod[c])return;var m=/^[ma]_/.test(c);S.prod[c]--;S.gd[k]=1;
+ var love=!m&&n.love.indexOf(c)>=0,like=!m&&n.like.indexOf(c)>=0,x=(m?(c.charAt(0)=="a"?20:15):love?20:like?10:4)+(has("pic")?2:0),nm=m?mname(c):C[c].n;addhp(k,x);
+ say(n.e+" "+n.n+(m?" ตาเป็นประกาย ชอบมาก ":love?" ดีใจมาก! ":like?" ยิ้มรับ ชอบเลย ":" ขอบใจนะ ")+nm+" (+"+x+")","ให้"+nm+"แก่"+n.n+(m?" (ของหมัก ชอบมาก)":love?" (ชอบมาก)":like?" (ชอบ)":""))}
+function claim(){var q=S.q;if(q.done)return;if(S.prod[q.k]<q.n){say("ผลผลิตยังไม่พอ");return}S.prod[q.k]-=q.n;var r=Math.round(q.r*(pk("sb")?1.25:1));S.coins+=r;q.done=true;gain(q.xp);say("ส่งมอบเควสต์สำเร็จ! +"+r+" เหรียญ +"+q.xp+" EXP","ส่งมอบเควสต์ประจำสัปดาห์: "+C[q.k].n+" x"+q.n)}
+function statusText(){return "วันที่ "+S.day+" ฤดู"+SE[sn()]+" เงิน "+S.coins+" พลังงาน "+S.en+"/100 ฟาร์ม Lv."+S.lv+" หัวใจ: "+Object.keys(N).filter(function(k){return hs(k)>0}).map(function(k){return N[k].n+" "+hs(k)}).join(", ")+(S.buf?" บัฟ: "+RC[S.buf.id].t:"")+(S.sp?" คู่ครอง: "+N[S.sp].n:"")+(S.pets.dog||S.pets.cat?" สัตว์เลี้ยงในบ้าน: "+["dog","cat"].filter(function(k){return S.pets[k]}).map(function(k){return PETS[k].n+" "+S.pets[k].n}).join(", "):"")+(S.hl?" บ้าน: "+HL[S.hl].n:"")+(S.fields[2]?" มีเรือนกระจก":"")+(S.fer.lv?" โรงหมัก Lv."+S.fer.lv:"")+(S.an.length?" สัตว์เลี้ยง: "+S.an.map(function(a){return AN[a.t].n}).join(",")+" ":"")+(S.kids.length?" ลูก: "+S.kids.map(function(k){return k.n+"("+kst(k)+(k.j&&KJ[k.j]?" งาน"+KJ[k.j].n:"")+")"}).join(", "):"")+(S.eng?" หมั้นกับ"+N[S.eng.k].n+" (งานแต่งอีก "+S.eng.d+" วัน)":"")}
+function chat(){var t="(การกระทำของ "+UM+": "+(S.pend.join(", ")||"ไม่มี")+")"+(S.ev&&!S.ev.sent?" [เหตุการณ์ประจำวัน: "+S.ev.t+" — "+(S.ev.big?"โปรดเล่าเป็นฉากใหญ่ ยาว มีบทสนทนาหลายตัวละคร":"โปรดเล่าเป็นฉากสั้น ๆ")+" ให้ "+UM+" มีส่วนร่วม]":"")+(S.nev&&!S.nev.sent?" [เหตุการณ์ยามค่ำคืน: "+S.nev.t+" โปรดเล่าเป็นฉากสั้น ๆ ที่เห็นร่องรอยตอนเช้า ผู้เล่นตัดสินใจผลเองในเกม ห้ามชี้ขาดผลแทน]":"")+(HUD?"":" [สถานะ: "+statusText()+"]");
+ if(post(t)){S.pend=[];if(S.ev)S.ev.sent=true;if(S.nev)S.nev.sent=true;say("ส่งให้ AI เล่าต่อแล้ว")}else say("ส่งอัตโนมัติไม่ได้ คัดลอกข้อความไว้แล้ว วางในช่องแชทได้เลย")}
+function reset(){S=fresh();fix();save();draw()}
+function armReset(){if(S.arm){reset()}else{S.arm=true;draw();setTimeout(function(){S.arm=false;draw()},3000)}}
+function A(f,a,l,c,d){return '<button class="'+(c||"b")+'"'+(d?" disabled":"")+' onclick="'+f+'(this.dataset.a)" data-a="'+a+'">'+l+'</button>'}
+function HR(k){var s="";for(var i=0;i<10;i++)s+=i<hs(k)?'<span style="color:#e5647c">♥</span>':'<span style="color:#4b5a51">♡</span>';return '<span class="hr">'+s+'</span>'}
+
+var OR={cu:{n:"ทองแดง",e:"🟠",need:1},fe:{n:"เหล็ก",e:"⚙️",need:2},au:{n:"ทอง",e:"🟡",need:3}};
+var MON=[["ก้อนเมือก","🟢"],["ค้างคาวถ้ำ","🦇"],["โกเล็มหิน","🗿"],["แมงมุมแร่","🕷️"]];
+
+var RC=[
+{n:"ข้าวต้มผัก",e:"🍲",u:1,i:[["rice",1],["veg",1]],en:25,b:"save",t:"ประหยัดแรงทำไร่ -1",d:2},
+{n:"สลัดแครอท",e:"🥗",u:2,i:[["carrot",1],["veg",2]],en:20,b:"yield",t:"ผลผลิตโบนัส +1",d:2},
+{n:"ซุปมะเขือเทศ",e:"🥣",u:3,i:[["tomato",2],["veg",1]],en:30,b:"hp",t:"เลือดสูงสุด +20",d:3},
+{n:"ข้าวโพดย่าง",e:"🌽",u:4,i:[["corn",2]],en:30,b:"atk",t:"พลังโจมตี +3",d:2},
+{n:"มันฝรั่งอบ",e:"🍠",u:5,i:[["potato",2],["carrot",1]],en:35,b:"def",t:"ป้องกัน +2",d:2},
+{n:"แกงฟักทอง",e:"🍛",u:6,i:[["pumpkin",2],["rice",1]],en:40,b:"sell",t:"ขายแพงขึ้น 15%",d:3},
+{n:"ผัดพริกมะเขือม่วง",e:"🍳",u:8,i:[["chili",1],["eggplant",1],["rice",1]],en:45,b:"ore",t:"ขุดแร่ได้เพิ่ม +1",d:2},
+{k:"f",n:"ปลานิลเผา",e:"🐟",u:1,i:[["ftil",1]],en:28,b:"fish",t:"ตกปลาเสียแรงน้อยลง -2 และหายากง่ายขึ้น",d:2},
+{k:"f",n:"ต้มปลาดุกผัก",e:"🍲",u:1,i:[["fcat",1],["veg",1]],en:30,b:"hp",t:"เลือดสูงสุด +20",d:3},
+{k:"f",n:"ปลาไนนึ่งขิง",e:"🥘",u:2,i:[["fcarp",1],["carrot",1]],en:35,b:"def",t:"ป้องกัน +2",d:2},
+{k:"f",n:"ปลาช่อนทอดกรอบ",e:"🍤",u:3,i:[["fsnk",1],["rice",1]],en:38,b:"atk",t:"พลังโจมตี +3",d:2},
+{k:"f",n:"ซูชิแซลมอน",e:"🍣",u:3,i:[["fsal",1],["rice",1]],en:40,b:"sell",t:"ขายแพงขึ้น 15%",d:3},
+{k:"f",n:"กุ้งแม่น้ำอบเกลือ",e:"🦐",u:3,i:[["fshr",2]],en:35,b:"yield",t:"ผลผลิตโบนัส +1",d:2},
+{k:"f",n:"ซุปเทราต์มันฝรั่ง",e:"🥣",u:6,i:[["ftrt",1],["potato",1],["veg",1]],en:50,b:"ore",t:"ขุดแร่ได้เพิ่ม +1",d:2},
+{k:"a",n:"ไข่เจียวผัก",e:"🍳",u:2,i:[["pegg",1],["veg",1]],en:30,b:"save",t:"ประหยัดแรงทำไร่ -1",d:2},
+{k:"a",n:"แพนเค้กนมไข่",e:"🥞",u:3,i:[["pegg",1],["pmilk",1],["rice",1]],en:40,b:"yield",t:"ผลผลิตโบนัส +1",d:2},
+{k:"a",n:"ชีสอบมันฝรั่ง",e:"🧀",u:5,i:[["pmilk",1],["potato",1]],en:40,b:"def",t:"ป้องกัน +2",d:2},
+{k:"a",n:"ซุปครีมฟักทอง",e:"🍲",u:6,i:[["pmilk",1],["pumpkin",1]],en:45,b:"hp",t:"เลือดสูงสุด +20",d:3}];
+function bf(t){return S.buf&&RC[S.buf.id]&&RC[S.buf.id].b==t}
+function ec(n){return Math.max(1,n-(bf("save")?1:0)-(has("fire")&&sn()==3?1:0))}
+
+var ST=[[2,"ทำความรู้จัก"],[4,"เรื่องในใจ"],[6,"ช่วยเหลือกัน"],[8,"ความลับ"],[10,"คำมั่น"]];
+function post(t){try{var d=window.parent.document,ta=d.getElementById("send_textarea");ta.value=t;ta.dispatchEvent(new Event("input",{bubbles:true}));d.getElementById("send_but").click();if(HUD)HUD.posted();return true}catch(e){try{navigator.clipboard.writeText(t).catch(function(){})}catch(x){}return false}}
+function genEv(){var r=Math.random(),ks=Object.keys(N),k=ks[R(0,ks.length-1)],e=null;
+ if(S.day>1&&(S.day-1)%14==0){S.coins+=40;gain(15);e={t:"เทศกาลต้อนรับฤดู"+SE[sn()]+" ชาวบ้านมารวมตัวกันที่ลานหมู่บ้าน คุณได้รับเงินช่วยงาน 40 เหรียญ"}}
+ else if(r<.4){addhp(k,2);var u=U().filter(function(k){return IN(k)&&!C[k].g}),sd=u[R(0,u.length-1)];S.seeds[sd]++;e={t:N[k].n+"แวะมาเยี่ยมฟาร์มพร้อมของฝาก (ได้เมล็ด"+C[sd].n+" 1 ถุง ความสัมพันธ์ +2)",who:k}}
+ else if(r<.6)e={t:S.w==2?"ฝนตกทำให้ชาวบ้านมารวมกันหลบฝนที่ศาลา มีข่าวลือแปลก ๆ แพร่ไปทั่ว":"นักเดินทางแวะขอน้ำและเล่าข่าวจากเมืองใหญ่"};
+ else if(r<.8){var c=R(10,30);S.coins+=c;e={t:"นักเดินทางที่คุณเคยช่วยแวะมาตอบแทน ได้เงิน "+c+" เหรียญ"}}
+ S.ev=e}
+function nap(){if(HUD&&HUD.busy()){S.msg="AI ยังเล่าไม่จบ รอแป๊บนึงแล้วค่อยนอนนะ";draw();return}sleep();chat()}
+function sceneTxt(k,L){var n=N[k],t=ST.filter(function(x){return x[0]==L})[0][1];return"[ฉากพิเศษ: "+n.n+" "+L+" หัวใจ หัวข้อ "+_q+t+_q+" — "+n.bg+" ขอให้เล่าเป็นฉากยาวพอสมควร เน้นบทสนทนาและความรู้สึกของ"+n.n+" ให้ "+UM+" มีส่วนร่วมตัดสินใจ และปิดฉากอย่างนุ่มนวลเมื่อถึงจุดสรุป"+(n.rom?"":" (ตัวละครนี้แต่งงานแล้วกับ"+n.sp+" ให้เป็นมิตรภาพเท่านั้น ไม่มีโรแมนซ์)")+"]"}
+function scene(L){L=+L;var k=S.npc,key=k+L;if(hs(k)<L||S.he[key])return;var ok=post(sceneTxt(k,L));S.he[key]=1;say(ok?"ส่งฉากพิเศษให้ AI แล้ว เล่นในแชทให้จบ แล้วกลับมากด จบฉาก เพื่อรับรางวัล":"ส่งอัตโนมัติไม่ได้ คัดลอกข้อความไว้แล้ว วางในแชทแล้วเล่นให้จบ จากนั้นกด จบฉาก")}
+function sc(L){L=+L;var k=S.npc,key=k+L;if(S.he[key]!=1)return;S.he[key]=2;S.coins+=L*20;gain(L*10);say("จบฉากพิเศษกับ"+N[k].n+" ได้ 💰"+L*20+" และ EXP "+L*10,"จบฉากพิเศษกับ"+N[k].n+" ("+L+" หัวใจ)")}
+function sceneUI(k){var h='<div class="hint">🎬 ฉากพิเศษกับ'+N[k].n+' (เล่นกับ AI ในแชท)</div><div class="list">';
+ ST.forEach(function(x){var L=x[0],key=k+L,st=S.he[key]||0,lock=hs(k)<L,b;
+  if(lock)b=A("scene",L,"🔒","b",true);else if(st==0)b=A("scene",L,"เล่นฉาก","b");else if(st==1)b=A("sc",L,"จบฉาก","b s");else b='<span class="hint" style="margin:0">✅</span>';
+  h+='<div class="it"'+(lock?' style="opacity:.5"':'')+'><span>'+x[1]+'<small>ต้องการ '+L+' หัวใจ · รางวัล 💰'+L*20+' EXP '+L*10+'</small></span>'+b+'</div>'});
+ return h+'</div>'}
+
+function hv(x){return Math.round(x*(pk("el")?1.2:1)*(has("bed")?1.15:1))}
+function ck(){return(pk("sf")||S.hl>=1)?0:2}
+var FT=[{n:"เทศกาลดอกไม้บาน",e:"🌸",a:"ส่งผักเข้าประกวด",m:2},{n:"เทศกาลดอกไม้ไฟ",e:"🎆",a:"เปิดแผงขายของในงาน",m:1.6},{n:"เทศกาลเก็บเกี่ยว",e:"🎃",a:"นำผลผลิตร่วมโต๊ะใหญ่",m:1.8},{n:"เทศกาลโคมไฟ",e:"🏮",a:"แลกของขวัญปีใหม่",m:1.5}];
+function fday(){return(S.day-1)%14==7}
+function dl(){return(7-((S.day-1)%14)+14)%14}
+function festTick(){if(fcDay()){S.fc={d:S.day,n:0,s:0,done:false};S.ev={t:"วันนี้มีการแข่งตกปลาที่ Silver Lake ชาวบ้านมารวมตัวกันที่ท่าน้ำ นักตกปลาทั้งหมู่บ้านลงแข่ง",big:true}}if(fday()){S.fest={d:S.day,a:0,b:false};var f=FT[sn()];S.ev={t:"วันนี้คือ"+f.n+" ชาวบ้านทุกคนมารวมตัวกันที่ลานหมู่บ้าน",big:true}}}
+function fAct(c){if(!S.fest||S.fest.d!=S.day||S.fest.a>=3||!S.prod[c])return;var f=FT[sn()];S.prod[c]--;S.fest.a++;var v=Math.round(C[c].sell*f.m*(0.8+Math.random()*0.4));S.coins+=v;gain(15);say(f.e+" "+f.a+": "+C[c].n+" ได้ 💰"+v+" ("+S.fest.a+"/3)","ร่วม"+f.n+" ด้วย"+C[c].n)}
+function fMeet(k){if(!S.fest||S.fest.d!=S.day||S.fest.b)return;var f=FT[sn()];S.fest.b=true;addhp(k,10);var ok=post("[กิจกรรมเทศกาล: "+f.n+" — "+UM+" ใช้เวลาร่วมงานกับ"+N[k].n+" ขอให้เล่าเป็นฉากที่อบอุ่นและเหมาะกับความสัมพันธ์ปัจจุบันของทั้งคู่ ("+hs(k)+" หัวใจ) มีบทสนทนาและบรรยากาศงานเทศกาล"+(N[k].rom?"":" (ตัวละครนี้แต่งงานแล้วกับ"+N[k].sp+" ให้เป็นมิตรภาพเท่านั้น)")+"]");say(ok?"ส่งฉากเทศกาลกับ"+N[k].n+"ให้ AI แล้ว หัวใจ +10":"ส่งอัตโนมัติไม่ได้ คัดลอกข้อความไว้แล้ว วางในแชทได้ หัวใจ +10")}
+function festUI(){var f=FT[sn()],h='<div class="card" style="margin-top:8px"><div style="font-size:1.05em">'+f.e+' '+f.n+'</div>';
+ if(S.fest&&S.fest.d==S.day&&fday()){h+='<div class="hint" style="margin:2px 0 6px">วันนี้เป็นวันงาน! '+f.a+' ได้ '+f.m+' เท่าของราคา เหลือ '+(3-S.fest.a)+' ครั้ง</div><div class="seeds" style="flex-wrap:wrap;overflow:visible">';
+  var own=Object.keys(C).filter(function(c){return S.prod[c]>0});own.forEach(function(c){h+=A("fAct",c,C[c].e+" "+C[c].n+" x"+S.prod[c],"sd",S.fest.a>=3)});if(!own.length)h+='<span class="hint">ไม่มีผลผลิต</span>';
+  h+='</div><div class="hint">💞 ใช้เวลากับใครสักคนในงาน (หัวใจ +10 ครั้งเดียว)'+(S.fest.b?" · ใช้แล้ว":"")+'</div><div class="seeds" style="flex-wrap:wrap;overflow:visible">';
+  Object.keys(N).forEach(function(k){h+=A("fMeet",k,N[k].e+" "+N[k].n,"sd",S.fest.b)});h+='</div>'}
+ else h+='<div class="hint" style="margin:2px 0 0">งานจะจัดในอีก '+dl()+' วัน (กลางฤดูกาล)</div>';
+ return h+'</div>'}
+function ringBuy(){if(!N[S.npc].rom||S.ring||S.sp||S.eng)return;if(S.ore.au<3||S.coins<300){say("วัสดุไม่พอ แหวนหมั้นต้องใช้ 🟡3 และ 💰300");return}S.ore.au-=3;S.coins-=300;S.ring=true;say("ซื้อแหวนหมั้นแล้ว 💍","ซื้อแหวนหมั้น")}
+function propose(){var k=S.npc;if(!N[k].rom||!S.ring||S.sp||S.eng||hs(k)<10||S.he[k+10]!=2)return;S.ring=false;S.eng={k:k,d:3};var ok=post("[ขอแต่งงาน: "+UM+" มอบแหวนหมั้นและขอ"+N[k].n+"แต่งงาน ("+N[k].bg+") ขอให้เล่าเป็นฉากขอแต่งงานที่อบอุ่นและกินใจ เน้นบทสนทนาและความรู้สึกของ"+N[k].n+" ตอบรับตามนิสัยตัวละคร และปิดฉากด้วยการบอกว่าจะเตรียมงานแต่งอีก 3 วัน]");say(ok?"ส่งคำขอแต่งงานให้ AI แล้ว! งานแต่งอีก 3 วัน":"ส่งอัตโนมัติไม่ได้ คัดลอกข้อความไว้แล้ว วางในแชทได้ งานแต่งอีก 3 วัน")}
+function wedTick(){if(S.eng){S.eng.d--;if(S.eng.d<=0){var k=S.eng.k;S.sp=k;S.wd=S.day;S.eng=null;S.coins+=100;gain(50);S.ev={t:"วันนี้คือวันแต่งงานของ "+UM+" กับ"+N[k].n+" ที่ลานหมู่บ้าน ชาวบ้านทุกคนมาร่วมงาน (ได้เงินช่วยงาน 100 เหรียญ) หลังงานแต่ง"+N[k].n+"ย้ายมาอยู่ที่ฟาร์มด้วยกัน",big:true}}}}
+function spouseHelp(rain){if(!S.sp||rain)return;var dry=[];S.fields.forEach(function(f){f.forEach(function(p){if(p&&p.c&&!p.w)dry.push(p)})});var n=0;var cap=3;while(n<cap&&dry.length){dry.splice(R(0,dry.length-1),1)[0].w=true;n++}if(n)S.pend.push(N[S.sp].n+"ช่วยรดน้ำให้ "+n+" ช่อง")}
+function loveUI(k){var h='<div class="card" style="margin-top:8px"><div>💍 ความรัก</div>';
+ if(S.sp==k)h+='<div class="hint">คู่ครองของคุณ! ช่วยรดน้ำให้ 3 ช่องทุกเช้า (ดูครอบครัวและลูกที่ 🏠 บ้าน › 👨‍👩‍👧 ครอบครัว)</div>';
+ else if(S.sp)h+='<div class="hint">คุณแต่งงานกับ'+N[S.sp].n+'แล้ว</div>';
+ else if(S.eng)h+='<div class="hint">'+(S.eng.k==k?"💒 หมั้นแล้ว งานแต่งอีก "+S.eng.d+" วัน":"คุณหมั้นกับ"+N[S.eng.k].n+"อยู่")+'</div>';
+ else if(!N[k].rom)h+='<div class="hint">'+N[k].n+'แต่งงานแล้วกับ'+N[k].sp+' เป็นเพื่อนที่ดีได้เท่านั้น</div>';
+ else{h+='<div class="hint">8 หัวใจซื้อแหวนได้ · จบฉาก "คำมั่น" (10 หัวใจ) ก่อนขอแต่งงาน · แต่งกับใครก็ได้</div>';
+  if(!S.ring)h+=A("ringBuy","","💍 ซื้อแหวนหมั้น (🟡3 💰300)","b",hs(k)<8||S.ore.au<3||S.coins<300);
+  else h+=A("propose","","💐 ขอแต่งงาน","b s",hs(k)<10||S.he[k+10]!=2)}
+ return h+'</div>'}
+
+var FI={fcat:{n:"ปลาดุก",e:"🐟",p:18,s:[0,1,2,3],sp:0},ftil:{n:"ปลานิล",e:"🐠",p:25,s:[0,1,2],sp:0},fcarp:{n:"ปลาไน",e:"🐡",p:32,s:[0,2,3],sp:0},
+fsnk:{n:"ปลาช่อน",e:"🐟",p:42,s:[1,2],sp:1},fshr:{n:"กุ้งแม่น้ำ",e:"🦐",p:55,s:[0,1],sp:1},fsal:{n:"ปลาแซลมอน",e:"🍣",p:72,s:[2],sp:1},
+ftrt:{n:"ปลาเทราต์",e:"🎏",p:90,s:[0,1,2,3],sp:2},fbass:{n:"ปลากะพงทะเลสาบ",e:"🐟",p:112,s:[1,2],sp:2},fwht:{n:"ปลาไวท์ฟิช",e:"🐟",p:100,s:[3],sp:2},fgld:{n:"ปลาทองมงคล",e:"✨",p:300,s:[0,1,2,3],sp:2,rare:1}};
+var SPOTS=[{n:"บ่อ",e:"🪷",u:1},{n:"แม่น้ำ",e:"🏞️",u:3},{n:"ทะเลสาบ",e:"🏔️",u:6}];
+var FS={st:"idle",spot:0,res:""};
+function fcDay(){return(S.day-1)%14==11&&(sn()==1||sn()==3)}
+function inCt(){return!!(S.fc&&S.fc.d==S.day&&fcDay()&&S.fc.n<5)}
+function spotNow(){return inCt()?2:FS.spot}
+function ndc(){for(var d=0;d<60;d++){var x=S.day+d-1,sI=Math.floor(x/14)%4;if(x%14==11&&(sI==1||sI==3))return d}return 0}
+function fprice(k){return Math.round(FI[k].p*(pk("ad")?1.1:1)*(bf("sell")?1.15:1))}
+function fsp(i){FS.spot=+i;draw()}
+function fpick(sp){if(Math.random()<.1)return null;var rare=sp==2&&Math.random()<(.05+S.rod*.02+(bf("fish")?.04:0)+(has("tank")?.03:0));
+ function pool(r){return Object.keys(FI).filter(function(k){var f=FI[k];return f.sp==sp&&f.s.indexOf(sn())>=0&&!!f.rare==r})}
+ var p=pool(rare);if(!p.length)p=pool(false);return p[R(0,p.length-1)]}
+function ctCheck(){if(S.fc.n<5||S.fc.done)return"";S.fc.done=true;var s=S.fc.s,r=s>=400?1:s>=250?2:s>=150?3:0,rw=[30,300,200,100][r];S.coins+=rw;addhp("ar",r?4:1);S.fc.rank=r;gainF(r?40:10);S.pend.push("แข่งตกปลา: คะแนน "+s+(r?" ได้อันดับ "+r:" ไม่ติดอันดับ")+" รางวัล "+rw+" เหรียญ");return" 🏆 จบการแข่งขัน! คะแนน "+s+(r?" ได้อันดับ "+r:" ไม่ติดอันดับ")+" รับ 💰"+rw}
+function fcast(){if(FS.st!="idle")return;var sp=spotNow(),ct=inCt();if(!ct&&SPOTS[sp].u>S.fl){say("ยังไม่ปลดล็อกจุดนี้");return}
+ var c=ct?0:Math.max(1,4-(bf("fish")?2:0));if(c&&!cost(c))return;FS.st="wait";FS.res="";draw();
+ setTimeout(function(){if(FS.st!="wait")return;FS.st="bite";draw();setTimeout(function(){if(FS.st=="bite"){FS.st="idle";var ex="";if(ct&&S.fc){S.fc.n++;ex=ctCheck()}FS.res="ปลาหลุดไปแล้ว... ช้าไปนิดเดียว"+ex;save();draw()}},1250+S.rod*350)},R(1300,3200))}
+function fpull(){if(FS.st!="bite")return;FS.st="idle";var sp=spotNow(),k=fpick(sp),ct=inCt(),v=0,txt,note=null;
+ if(!k){S.coins+=2;v=2;txt="ตกได้รองเท้าเก่า 🥾 ขายได้ 2 เหรียญ"}
+ else{var n=1+(pk("ar")&&Math.random()<.3?1:0);S.prod[k]=(S.prod[k]||0)+n;v=FI[k].p*n;gainF(Math.max(2,Math.round(FI[k].p/10)));txt="ตกได้ "+FI[k].e+" "+FI[k].n+(n>1?" x"+n+" (โชคดี!)":"")+" มูลค่า ~"+v;if(FI[k].rare)note="ตกได้ปลาหายาก "+FI[k].n+"!"}
+ if(ct&&S.fc){S.fc.n++;S.fc.s+=v;txt+=ctCheck()}FS.res=txt;say(txt,note)}
+function fsell(k){if(!S.prod[k])return;var p=fprice(k);S.prod[k]--;S.coins+=p;gainF(2);say("ขาย"+FI[k].n+" +"+p)}
+function fsellAll(){var t=0,c=0;Object.keys(FI).forEach(function(k){var n=S.prod[k]||0;if(n){t+=fprice(k)*n;c+=n;S.prod[k]=0}});if(!c){say("ไม่มีปลาให้ขาย");return}S.coins+=t;gainF(c*2);say("ขายปลาทั้งหมด "+c+" ตัว +"+t,"ขายปลา "+c+" ตัว")}
+function rodUp(){if(S.rod>=3)return;var c=S.rod==1?150:400;if(S.coins<c){say("เงินไม่พอ");return}S.coins-=c;S.rod++;say("อัปเกรดเบ็ดเป็น Lv."+S.rod+" สำเร็จ","อัปเกรดเบ็ดเป็น Lv."+S.rod)}
+function fishUI(){var ct=inCt(),sp=spotNow(),h='';
+ if(S.fc&&S.fc.d==S.day&&fcDay())h+='<div class="card" style="border-color:#e0b043"><div>🏆 วันแข่งตกปลา '+(sn()==3?"น้ำแข็ง":"ทะเลสาบ")+'</div><div class="hint" style="margin:2px 0 0">'+(S.fc.done?'จบแล้ว คะแนน '+S.fc.s+' · '+(S.fc.rank?'อันดับ '+S.fc.rank:'ไม่ติดอันดับ'):'ทอดเบ็ดฟรี 5 ครั้ง (เหลือ '+(5-S.fc.n)+') คะแนนรวม '+S.fc.s+' · 400/250/150 = อันดับ 1/2/3')+'</div></div>';
+ else h+='<div class="hint">🏆 แข่งตกปลาอีก '+ndc()+' วัน (ฤดูร้อนและหนาว)</div>';
+ h+='<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">';SPOTS.forEach(function(s,i){var lock=s.u>S.fl&&!ct;h+=A("fsp",i,(lock?"🔒":s.e)+" "+s.n+(lock?" Lv."+s.u:""),"sg"+(sp==i?" on":""),lock||ct)});h+='</div>';
+ var here=Object.keys(FI).filter(function(k){return FI[k].sp==sp&&FI[k].s.indexOf(sn())>=0&&!FI[k].rare}).map(function(k){return FI[k].e+FI[k].n}).join(" · ");
+ h+='<div class="card" style="text-align:center"><div style="font-size:2.6em;line-height:1.1">'+(FS.st=="wait"?"〰️🎣〰️":FS.st=="bite"?"❗🐟❗":"🎣")+'</div><div class="hint" style="margin:2px 0 8px">'+(FS.st=="wait"?"รอปลากินเบ็ด...":FS.st=="bite"?"ปลากิน! ดึงเบ็ดเดี๋ยวนี้!":(FS.res||"ฤดูนี้ที่จุดนี้: "+here))+'</div>';
+ if(FS.st=="bite")h+='<button class="b s bigb" onclick="fpull()">ดึงเบ็ด!</button>';
+ else h+='<button class="b bigb" onclick="fcast()" '+(FS.st=="wait"?"disabled":"")+'>🎣 ทอดเบ็ด ('+(ct?"ฟรี":"แรง "+Math.max(1,4-(bf("fish")?2:0)))+')</button>';
+ h+='</div><div class="it"><span>🎣 เบ็ดตกปลา Lv.'+S.rod+'<small>ปลากินเบ็ดนานขึ้น ปลาหายากง่ายขึ้น</small></span>'+(S.rod>=3?'<span class="hint" style="margin:0">สูงสุด</span>':A("rodUp","","อัปเกรด 💰"+(S.rod==1?150:400),"b",S.coins<(S.rod==1?150:400)))+'</div>';
+ var own=Object.keys(FI).filter(function(k){return S.prod[k]>0});
+ h+='<div class="hint">🧺 ปลาที่ตกได้ '+(own.length?'':'(ยังไม่มี)')+'</div>';
+ if(own.length){h+='<div class="list">';own.forEach(function(k){h+='<div class="it"><span>'+FI[k].e+' '+FI[k].n+' x'+S.prod[k]+'<small>ขาย '+fprice(k)+' ต่อตัว · ใช้ทำอาหารได้ในแท็บ 🎒</small></span>'+A("fsell",k,"ขาย","b s")+'</div>'});h+='</div><div style="margin-top:6px">'+A("fsellAll","","ขายปลาทั้งหมด","b")+'</div>'}
+ return h}
+function kst(k){return KS[ksi(k)][1]}
+function kidHelp(){return Math.min(2,S.kids.filter(function(k){return S.day-k.b>=14}).length)}
+function kg(g){S.kg=g;draw()}
+function nameKid(){var n=(S.kn||"").trim();if(!n){say("พิมพ์ชื่อลูกก่อนนะ");return}n=n.slice(0,14);S.kids.push({n:n,g:S.kg||"ไม่ระบุ",b:S.day});S.newKid=false;S.kn="";var g=S.kg;S.kg="";gain(30);say("ต้อนรับ "+n+" เข้าสู่ครอบครัว 👶","ตั้งชื่อลูกว่า "+n+" ("+g+")")}
+function planKid(){if(!S.sp||S.plan||S.newKid||S.kids.length>=2||S.hl<2||S.coins<500||S.day-S.wd<7)return;S.coins-=500;S.plan={d:5};var ok=post("[วางแผนครอบครัว: "+UM+" และ"+N[S.sp].n+"ตัดสินใจต้อนรับสมาชิกใหม่เข้าครอบครัว ขอให้เล่าฉากพูดคุยวางแผนที่อบอุ่นและเตรียมห้องเด็ก ไม่ต้องลงรายละเอียดเรื่องส่วนตัวของคู่รัก และบอกว่าอีกประมาณ 5 วันจะมีข่าวดี]");say(ok?"ส่งเรื่องวางแผนครอบครัวให้ AI แล้ว อีก 5 วันจะมีข่าวดี":"ส่งอัตโนมัติไม่ได้ คัดลอกข้อความไว้แล้ว วางในแชทได้ อีก 5 วันจะมีข่าวดี")}
+function kidTick(){S.kids.forEach(function(k){var s=ksi(k);if(k.st==null)k.st=s;if(s>k.st){k.st=s;S.pend.push(k.n+"โตเป็น"+KS[s][1]);if(s==4)S.ev={t:k.n+"ก้าวสู่วัยผู้ใหญ่แล้ว! ขอให้เล่าฉากอบอุ่นที่ครอบครัวภูมิใจในตัวลูก และบอกว่าตอนนี้ลูกช่วยงานฟาร์มได้เต็มตัว (ผู้เล่นเลือกงานให้ลูกในเกม)",big:true};else if(s==3&&!S.ev)S.ev={t:k.n+"เข้าสู่วัยรุ่น เริ่มรับผิดชอบงานได้มากขึ้น"}}});if(S.plan){S.plan.d--;if(S.plan.d<=0){S.plan=null;S.newKid=true;S.ev={t:"สมาชิกใหม่ของครอบครัวมาถึงบ้านแล้ว (ผู้เล่นกำลังจะตั้งชื่อให้) ขอให้เล่าฉากต้อนรับที่อบอุ่นของ "+UM+" คู่ครอง และชาวบ้านที่มาแสดงความยินดี",big:true}}}
+ else if(!S.ev&&S.kids.length&&Math.random()<(has("toy")?.6:.4)){var kd=S.kids[R(0,S.kids.length-1)],c=R(5,15)+(has("toy")?5:0);S.coins+=c;S.ev={t:kd.n+"("+kst(kd)+") "+["เก็บดอกไม้มาฝาก","วาดรูปครอบครัวให้ดู","ช่วยถือตะกร้าผักเดินตามพ่อแม่","แอบเอาเหรียญที่เก็บได้มาให้"][R(0,3)]+" (ได้เงิน "+c+" เหรียญ)"};gain(3)}}
+function famUI(){var h='';
+ if(S.newKid){h+='<div class="hint">👶 สมาชิกใหม่มาถึงแล้ว ตั้งชื่อให้เลย</div><input maxlength="14" placeholder="ชื่อลูก" value="'+(S.kn||"").replace(/&/g,(_a+"amp;")).replace(/"/g,(_a+"quot;")).replace(/</g,(_a+"lt;"))+'" oninput="S.kn=this.value" style="width:100%;padding:9px;border-radius:8px;border:1px solid #2c3b32;background:#101713;color:#e6efe8;font:inherit;margin-bottom:6px"><div class="seeds" style="flex-wrap:wrap;overflow:visible">';["ชาย","หญิง","ไม่ระบุ"].forEach(function(g){h+=A("kg",g,g,"sd"+(S.kg==g?" sel":""))});h+='</div>'+A("nameKid","","✅ ตั้งชื่อ","b",!S.kg)}
+ S.kids.forEach(function(k,i){var s=ksi(k),j=k.j||(s>=1?"water":"");h+='<div class="card" style="margin-top:6px"><div>'+(s>=4?"🧑":s>=2?"🧒":"👶")+' '+k.n.replace(/</g,(_a+"lt;"))+' <small style="color:#93a99b">('+k.g+') · '+KS[s][1]+' · '+knext(k)+'</small></div><div class="hint" style="margin:2px 0 4px">งานปัจจุบัน: '+(j&&KJ[j]?KJ[j].e+' '+KJ[j].n:"ยังเล็กเกินไป")+'</div><div class="seeds" style="flex-wrap:wrap;overflow:visible">';
+   Object.keys(KJ).forEach(function(jk){var d=KJ[jk];h+=A("kjob",i+":"+jk,d.e+" "+d.n,"sd"+(j==jk?" sel":""),s<d.min)});
+   h+='</div>'+(j&&KJ[j]?'<div class="hint">'+KJ[j].d+'</div>':'')+'</div>'});
+ if(S.plan)h+='<div class="hint">กำลังรอข่าวดี อีก '+S.plan.d+' วัน</div>';
+ else if(!S.newKid&&S.kids.length<2){h+='<div class="hint">ต้องมีห้องเด็ก (บ้านสองชั้น) · แต่งงานครบ 7 วัน · 💰500 · มีได้สูงสุด 2 คน</div>'+A("planKid","","👶 วางแผนมีสมาชิกใหม่","b",S.hl<2||S.coins<500||S.day-S.wd<7)}
+ return h}
+
+function gnk(lvk,xpk,x,label,extra){x=Math.round(x*(pk("cb")?1.1:1)*expMul());S[xpk]+=x;while(S[xpk]>=S[lvk]*100){S[xpk]-=S[lvk]*100;S[lvk]++;S.pend.push(label+"เลเวลอัพเป็น Lv."+S[lvk]);S.up=(S.up?S.up+" ":"")+"🎉 "+label+" Lv."+S[lvk]+(extra?extra(S[lvk]):"")}}
+function gainF(x){gnk("fl","fx",x,"ตกปลา",function(l){var t=SPOTS.filter(function(p){return p.u==l}).map(function(p){return p.n}).concat(RC.filter(function(q){return q.k=="f"&&q.u==l}).map(function(q){return q.n}));return t.length?" ปลดล็อก: "+t.join(", "):""})}
+function gainM(x){gnk("ml","mx",x,"ขุดเหมือง",function(l){return" เลือดสูงสุด +3"})}
+
+
+var AN={chick:{n:"ไก่",e:"🐔",buy:120,pr:"pegg",b:"coop"},cow:{n:"วัว",e:"🐄",buy:400,pr:"pmilk",b:"barn"},sheep:{n:"แกะ",e:"🐑",buy:350,pr:"pwool",b:"barn",every:3}};
+var PD={pegg:{n:"ไข่ไก่",e:"🥚",p:25},pgeg:{n:"ไข่ทอง",e:"🥇",p:150},pmilk:{n:"นมสด",e:"🥛",p:45},pwool:{n:"ขนแกะ",e:"🧶",p:90}};
+var BLD={coop:{n:"เล้าไก่",e:"🛖",u:2,c:300},barn:{n:"โรงนา",e:"🏚️",u:5,c:700}};
+function bcap(b){return S[b]>=2?5:S[b]>=1?3:0}
+function ancount(b){return S.an.filter(function(a){return AN[a.t].b==b}).length}
+function pdprice(k){return Math.round(PD[k].p*(pk("ad")?1.1:1)*(bf("sell")?1.15:1))}
+function bBuild(b){var d=BLD[b];if(S[b]>=1||S.lv<d.u)return;if(S.coins<d.c){say("เงินไม่พอ");return}S.coins-=d.c;S[b]=1;say("สร้าง"+d.n+"สำเร็จ จุสัตว์ได้ 3 ตัว","สร้าง"+d.n)}
+function bUp(b){if(S[b]!=1)return;if(S.coins<500){say("เงินไม่พอ");return}S.coins-=500;S[b]=2;say("ขยาย"+BLD[b].n+"แล้ว จุสัตว์ได้ 5 ตัว","ขยาย"+BLD[b].n)}
+function aBuy(t){var a=AN[t],b=a.b;if(!S[b]){say("ต้องสร้าง"+BLD[b].n+"ก่อน");return}if(ancount(b)>=bcap(b)){say(BLD[b].n+"เต็มแล้ว ขยายเพิ่มได้");return}if(S.coins<a.buy){say("เงินไม่พอ");return}S.coins-=a.buy;S.an.push({t:t,h:30,f:false,b:S.day});say("รับ"+a.n+"ตัวใหม่เข้าฟาร์ม","ซื้อ"+a.n+"เข้าฟาร์ม")}
+function feedBuy(){if(S.coins<60){say("เงินไม่พอ");return}S.coins-=60;S.feed+=10;say("ซื้ออาหารสัตว์ 10 ชุด")}
+function aFeed(){var need=S.an.filter(function(a){return!a.f}).length;if(!need){say("ให้อาหารครบทุกตัวแล้ว");return}if(S.feed<need){say("อาหารสัตว์ไม่พอ ต้องใช้ "+need+" ชุด");return}S.feed-=need;S.an.forEach(function(a){a.f=true});say("ให้อาหารสัตว์ "+need+" ตัว")}
+function aPet(){if(!S.an.length||S.pet)return;if(!cost(2))return;S.pet=true;S.an.forEach(function(a){a.h=Math.min(100,a.h+5)});say("ลูบหัวสัตว์ทุกตัว ความสุข +5")}
+function psell(k){if(!S.prod[k])return;var p=pdprice(k);S.prod[k]--;S.coins+=p;gain(2);say("ขาย"+PD[k].n+" +"+p)}
+function psellAll(){var t=0,c=0;Object.keys(PD).forEach(function(k){var n=S.prod[k]||0;if(n){t+=pdprice(k)*n;c+=n;S.prod[k]=0}});if(!c){say("ไม่มีผลผลิตให้ขาย");return}S.coins+=t;gain(c*2);say("ขายผลผลิตสัตว์ "+c+" ชิ้น +"+t,"ขายผลผลิตสัตว์ "+c+" ชิ้น")}
+function anTick(){if(!S.an.length)return"";var got={},hungry=0;
+ S.an.forEach(function(a){var t=AN[a.t];
+  if(a.f){a.h=Math.min(100,a.h+3+(dogOn()?2:0));var age=S.day-a.b;
+   if(!t.every||age%t.every==0){var n=1+(a.h>=70&&Math.random()<.3?1:0)+(pk("dn")&&Math.random()<.3?1:0),k=t.pr;
+    if(a.t=="chick"&&a.h>=80&&Math.random()<.04){k="pgeg";n=1}
+    S.prod[k]=(S.prod[k]||0)+n;got[k]=(got[k]||0)+n}}
+  else{a.h=Math.max(0,a.h-8);hungry++}
+  a.f=false});
+ S.pet=false;var txt=Object.keys(got).map(function(k){return PD[k].e+PD[k].n+" x"+got[k]}).join(" ");
+ if(txt)S.pend.push("สัตว์ในฟาร์มให้ผลผลิต "+txt);if(hungry)S.pend.push("สัตว์หิว "+hungry+" ตัวเพราะลืมให้อาหาร");
+ return(txt?" 🐄 ผลผลิตเช้านี้: "+txt:"")+(hungry?" 😿 สัตว์หิว "+hungry+" ตัว":"")}
+function anUI(){var h=petUI()+'<div class="hint">🏠 อาคาร</div><div class="list">';
+ ["coop","barn"].forEach(function(b){var d=BLD[b];
+  h+='<div class="it"><span>'+d.e+' '+d.n+(S[b]?' Lv.'+S[b]+' ('+ancount(b)+'/'+bcap(b)+' ตัว)':'')+'<small>'+(S[b]?(S[b]==1?'ขยายได้ จุเพิ่มเป็น 5 ตัว':'ขยายเต็มแล้ว'):'ต้องการฟาร์ม Lv.'+d.u+' · 💰'+d.c)+'</small></span>'+(!S[b]?A("bBuild",b,"สร้าง","b",S.lv<d.u||S.coins<d.c):S[b]==1?A("bUp",b,"ขยาย 💰500","b",S.coins<500):'<span class="hint" style="margin:0">สูงสุด</span>')+'</div>'});
+ h+='</div><div class="hint">🐾 รับสัตว์เข้าฟาร์ม</div><div class="seeds" style="flex-wrap:wrap;overflow:visible">';
+ Object.keys(AN).forEach(function(t){var a=AN[t];h+=A("aBuy",t,a.e+' '+a.n+' 💰'+a.buy,"sd",!S[a.b]||S.coins<a.buy||ancount(a.b)>=bcap(a.b))});
+ h+='</div><div class="hint">🧺 ฟาร์มของคุณ · อาหารสัตว์เหลือ '+S.feed+' ชุด</div>';
+ if(S.an.length){h+='<div class="list">';S.an.forEach(function(a){h+='<div class="it"><span>'+AN[a.t].e+' '+AN[a.t].n+'<small>💗 '+a.h+'/100 · '+(a.f?'อิ่มแล้ว':'หิว')+'</small></span></div>'});h+='</div>';
+  h+='<div class="seg" style="margin-top:8px">'+A("aFeed","","🌾 ให้อาหารทั้งหมด","sg")+A("aPet","","🤲 ลูบหัว (แรง 2)","sg",S.pet)+'</div>'}
+ else h+='<div class="hint">ยังไม่มีสัตว์ สร้างเล้าหรือโรงนาก่อนแล้วรับสัตว์เข้าฟาร์ม</div>';
+ h+=A("feedBuy","","ซื้ออาหารสัตว์ 10 ชุด 💰60","b",S.coins<60);
+ var own=Object.keys(PD).filter(function(k){return S.prod[k]>0});
+ h+='<div class="hint">🥚 ผลผลิตจากสัตว์ '+(own.length?'':'(ยังไม่มี)')+'</div>';
+ if(own.length){h+='<div class="list">';own.forEach(function(k){h+='<div class="it"><span>'+PD[k].e+' '+PD[k].n+' x'+S.prod[k]+'<small>ขาย '+pdprice(k)+' ต่อชิ้น · ใช้ทำอาหารได้ในแท็บ 🎒</small></span>'+A("psell",k,"ขาย","b s")+'</div>'});h+='</div><div style="margin-top:6px">'+A("psellAll","","ขายทั้งหมด","b")+'</div>'}
+ h+='<div class="hint">ต้องให้อาหารทุกวันก่อนนอน ตัวที่หิวจะไม่ให้ผลผลิตและความสุขลด ตัวที่มีความสุขสูงให้ผลผลิตเพิ่ม</div>';
+ return h}
+
+var GR=[{id:"farm",e:"🏡",n:"ฟาร์ม",subs:["plot","animal"]},{id:"out",e:"🌲",n:"ออกหาของ",subs:["fish","mine"]},{id:"home",e:"🏠",n:"บ้าน",subs:["fer","house","fam"]},{id:"vil",e:"🏘️",n:"หมู่บ้าน",subs:["npc","quest"]},{id:"bag",e:"🎒",n:"ของ",subs:["bag","shop"]}];
+var TBL={plot:["🌾","แปลงผัก"],animal:["🐄","ฟาร์มสัตว์"],fish:["🎣","ตกปลา"],mine:["⛏️","เหมือง"],npc:["💕","ชาวบ้าน"],quest:["📜","เควสต์·เทศกาล"],bag:["🍳","กระเป๋า·ครัว"],shop:["🛒","ร้านค้า"],fer:["🛢️","โรงหมัก"],house:["🛋️","บ้าน"],fam:["👨‍👩‍👧","ครอบครัว"]};
+var PIN={t:0},PV=null,PINWHY="",COV="",VER="v17";
+var NAVCSS="#farmNavPin{display:flex;justify-content:center;box-sizing:border-box}#farmNavPin[data-m=fix]{position:fixed;left:0;right:0;z-index:2500;pointer-events:none;padding:0 8px}#farmNavPin[data-m=dock]{position:relative;width:100%;padding:4px 8px 2px;flex:none}#farmNavPin .fnw{pointer-events:auto;width:100%;max-width:560px}#farmNavPin .fng{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;background:rgba(21,28,24,.97);border:1px solid #2c3b32;border-radius:16px;box-shadow:0 -4px 18px rgba(0,0,0,.45)}#farmNavPin .fng button{position:relative;border:1px solid transparent;background:#1b2620;color:#e6efe8;border-radius:12px;padding:7px 2px;font:inherit;line-height:1.2;cursor:pointer}#farmNavPin .fng b{display:block;font-size:1.3em;font-weight:400}#farmNavPin .fng span{font-size:.75em;color:#93a99b}#farmNavPin .fng button.on{background:#2f6b4a;border-color:#5fb283}#farmNavPin .fng button.on span{color:#d6efe0}#farmNavPin i{position:absolute;top:4px;right:7px;width:9px;height:9px;border-radius:50%;background:#e5647c;box-shadow:0 0 0 2px #151c18}#farmNavPin .fnt{display:block;margin:0 auto -1px;border:1px solid #2c3b32;border-bottom:0;background:rgba(21,28,24,.97);color:#93a99b;border-radius:10px 10px 0 0;padding:1px 16px;font-size:.8em;cursor:pointer}";
+function grpOf(t){return GR.filter(function(g){return g.subs.indexOf(t)>=0})[0]}
+function go(i){var g=GR[+i];S.dd=false;var l=S.sb[g.id];S.tab=l&&g.subs.indexOf(l)>=0?l:g.subs[0];S.sb[g.id]=S.tab;save();draw()}
+function tdot(t){try{
+ if(t=="plot")return (S.nev&&!S.nev.done)||S.fields.some(function(f){return f.some(function(p){return p&&p.c&&p.g>=C[p.c].d})});
+ if(t=="animal")return S.an.some(function(a){return!a.f});
+ if(t=="fish")return!!(S.fc&&S.fc.d==S.day&&fcDay()&&!S.fc.done);
+ if(t=="fam")return!!S.newKid;
+ if(t=="fer")return S.fer.slots.some(function(s){return s&&s.d<=0});
+ if(t=="quest")return!!((S.fest&&S.fest.d==S.day&&fday())||(S.q&&!S.q.done&&(S.prod[S.q.k]||0)>=S.q.n))
+ }catch(e){}return false}
+function gdot(g){return g.subs.some(tdot)}
+function subBar(){var g=grpOf(S.tab)||GR[0],h='<div class="subs">';g.subs.forEach(function(t){h+='<button class="sc'+(S.tab==t?" on":"")+'" onclick="tb(this.dataset.a)" data-a="'+t+'">'+TBL[t][0]+' '+TBL[t][1]+(S.tab!=t&&tdot(t)?'<i class="dot"></i>':'')+'</button>'});return h+'</div>'}
+function gBar(){var cg=grpOf(S.tab),h='<div class="gbar">';GR.forEach(function(g,i){var on=cg==g;h+='<button class="gb'+(on?" on":"")+'" onclick="go(this.dataset.a)" data-a="'+i+'"><b>'+g.e+'</b><span>'+g.n+'</span>'+(!on&&gdot(g)?'<i class="dot"></i>':'')+'</button>'});return h+'</div>'}
+function owner(){try{var w=window.parent;return!!(w.__farmPin&&w.__farmPin.w===window&&w.document.getElementById("farmNavPin"))}catch(e){return false}}
+function navPos(){try{if(!owner())return;var pw=window.parent,pd=pw.document,nav=pd.getElementById("farmNavPin");if(nav.getAttribute("data-m")!="fix")return;var f=pd.getElementById("send_form")||pd.getElementById("form_sheld"),b=8;
+ if(f){var r=f.getBoundingClientRect();if(r.height>0)b=Math.max(0,pw.innerHeight-r.top)+6}
+ nav.style.bottom=b+"px";var ch=pd.getElementById("chat");if(ch&&nav.style.display!="none")ch.style.paddingBottom=(nav.offsetHeight+8)+"px"}catch(e){}}
+function navSync(){try{if(!owner())return;var pd=window.parent.document,nav=pd.getElementById("farmNavPin"),cg=grpOf(S.tab),mine=S.mode=="mine";
+ nav.style.display=mine?"none":"flex";
+ var b="";GR.forEach(function(g,i){var on=cg==g;b+='<button data-g="'+i+'" class="'+(on?"on":"")+'"><b>'+g.e+'</b><span>'+g.n+'</span>'+(!on&&gdot(g)?"<i></i>":"")+'</button>'});
+ nav.innerHTML='<div class="fnw"><button class="fnt" data-min="1">'+(S.navMin?"▲ เมนู":"▼")+'</button>'+(S.navMin?"":'<div class="fng">'+b+'</div>')+'</div>';
+ if(mine){var ch=pd.getElementById("chat");if(ch)ch.style.paddingBottom=window.parent.__farmPad||""}else navPos()}catch(e){}}
+function pinOff(){try{var pw=window.parent,pd=pw.document;if(!(pw.__farmPin&&pw.__farmPin.w===window))return;var n=pd.getElementById("farmNavPin");if(n)n.remove();var ch=pd.getElementById("chat");if(ch)ch.style.paddingBottom=pw.__farmPad||"";delete pw.__farmPin;clearInterval(PIN.t);pw.removeEventListener("resize",navPos)}catch(e){}}
+
+function pinVis(){try{if(!owner())return false;var pd=window.parent.document,nav=pd.getElementById("farmNavPin");if(!nav||nav.style.display=="none")return true;var f=nav.querySelector(".fng")||nav.querySelector(".fnt");if(!f)return true;var r=f.getBoundingClientRect();if(r.width<10||r.height<5)return false;var x=r.left+r.width/2,y=r.top+r.height/2;if(y<0||y>window.parent.innerHeight)return false;var el=pd.elementFromPoint(x,y),ok=!!(el&&(el===f||nav.contains(el)));if(!ok){COV=el?((el.id?"#"+el.id:"")+(typeof el.className=="string"&&el.className?"."+el.className.split(" ")[0]:"")||el.tagName):"?"}return ok}catch(e){return false}}
+function chkPin(){var v=pinVis();if(v===false&&owner()){try{var pd=window.parent.document,nav=pd.getElementById("farmNavPin");if(nav&&nav.getAttribute("data-m")=="dock"){nav.setAttribute("data-m","fix");pd.body.appendChild(nav);PV=null;navPos();draw();return}}catch(e){}}if(v!==PV){PV=v;draw()}}
+function tickPin(){navPos();chkPin()}
+function pinTxt(){if(owner()&&PV!==false)return"แถบล็อกจอทำงาน";if(!owner())return"แถบล็อกจอไม่ทำงาน ("+(PINWHY||"ไม่ทราบสาเหตุ")+") ใช้แถบในกล่องแทน";return"แถบล็อกจอถูกบัง ("+COV+") ใช้แถบในกล่องแทน"}
+function pinInit(){try{var pw=window.parent,pd=pw.document,fe=window.frameElement;if(!fe||!fe.closest){PINWHY="ไม่พบกรอบของ UI";return}var mes=fe.closest(".mes");if(!mes){PINWHY="ไม่พบข้อความแชท";return}PINWHY="";var id=+mes.getAttribute("mesid"),cid="";
+ try{cid=pw.SillyTavern.getContext().chatId||""}catch(e){}
+ var cur=pw.__farmPin;if(cur&&cur.c==cid&&cur.id>id&&pd.getElementById("farmNavPin"))return;
+ var old=pd.getElementById("farmNavPin");if(old)old.remove();
+ var st=pd.getElementById("farmNavCss");if(!st){st=pd.createElement("style");st.id="farmNavCss";st.textContent=NAVCSS;pd.head.appendChild(st)}
+ var ch=pd.getElementById("chat");if(pw.__farmPad===undefined)pw.__farmPad=ch?ch.style.paddingBottom:"";
+ var nav=pd.createElement("div");nav.id="farmNavPin";var host=pd.getElementById("form_sheld"),md="fix";if(host){var cs=pw.getComputedStyle(host);if(cs.display=="block"||(cs.display=="flex"&&cs.flexDirection.indexOf("column")==0))md="dock"}
+ nav.setAttribute("data-m",md);if(md=="dock")host.insertBefore(nav,host.firstChild);else pd.body.appendChild(nav);pw.__farmPin={c:cid,id:id,w:window};
+ nav.addEventListener("click",function(ev){var t=ev.target,b=t.closest?t.closest("[data-g]"):null,m=t.closest?t.closest("[data-min]"):null;
+  if(b){go(b.getAttribute("data-g"));try{fe.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
+  else if(m){S.navMin=!S.navMin;save();navSync()}});
+ pw.addEventListener("resize",navPos);clearInterval(PIN.t);PIN.t=setInterval(tickPin,1500);
+ window.addEventListener("pagehide",pinOff);window.addEventListener("unload",pinOff);
+ draw()}catch(e){PINWHY="เข้าถึงหน้า ST ไม่ได้"}}
+
+var SP={basic:{n:"สปริงเกอร์พื้นฐาน",e:"💧",r:"รด 4 ทิศ",c:{fe:3,coins:100},u:3},quality:{n:"สปริงเกอร์ดี",e:"💦",r:"รดรอบตัว 8 ช่อง",c:{fe:5,au:1,coins:300},u:5}};
+function nbs(i,c,r,t){var x=i%c,y=Math.floor(i/c),o=[],d=t=="quality"?[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]]:[[0,-1],[-1,0],[1,0],[0,1]];d.forEach(function(v){var a=x+v[0],b=y+v[1];if(a>=0&&a<c&&b>=0&&b<r)o.push(b*c+a)});return o}
+function fcols(fi){return fi==2?6:3}
+function covSet(fi){var f=S.fields[fi],set={};if(!f)return set;f.forEach(function(p,i){if(p&&p.s)nbs(i,fcols(fi),3,p.s).forEach(function(j){set[j]=1})});return set}
+function sprWet(){var n=0;S.fields.forEach(function(f,fi){var cv=covSet(fi);f.forEach(function(p,i){if(p&&p.c&&cv[i]&&!p.w){p.w=true;n++}})});return n}
+function sprCraft(t){var d=SP[t];if(S.lv<d.u){say("ต้องการฟาร์ม Lv."+d.u+" ก่อน");return}if(S.ore.fe<(d.c.fe||0)||S.ore.au<(d.c.au||0)||S.coins<d.c.coins){say("วัสดุไม่พอ");return}S.ore.fe-=d.c.fe||0;S.ore.au-=d.c.au||0;S.coins-=d.c.coins;S.spr[t]++;say("ทำ"+d.n+"สำเร็จ","ทำ"+d.n)}
+function sprShopUI(){var h='<div class="hint">🔧 สปริงเกอร์ (รดน้ำอัตโนมัติทุกเช้า)</div><div class="list">';Object.keys(SP).forEach(function(t){var d=SP[t],c=d.c;h+='<div class="it"><span>'+d.e+' '+d.n+' (มี '+S.spr[t]+')<small>'+d.r+' · ฟาร์ม Lv.'+d.u+' · ⚙️'+(c.fe||0)+(c.au?' 🟡'+c.au:'')+' 💰'+c.coins+'</small></span>'+A("sprCraft",t,"ทำ","b",S.lv<d.u||S.ore.fe<(c.fe||0)||S.ore.au<(c.au||0)||S.coins<c.coins)+'</div>'});return h+'</div>'}
+function ghBuild(){if(S.fields[2])return;if(S.lv<8){say("ต้องการฟาร์ม Lv.8 ก่อน");return}if(S.coins<5000||S.ore.fe<20||S.ore.au<5){say("วัสดุไม่พอ: 💰5,000 ⚙️20 🟡5");return}S.coins-=5000;S.ore.fe-=20;S.ore.au-=5;S.fields[2]=[];for(var i=0;i<18;i++)S.fields[2].push(null);S.fi=2;say("สร้างเรือนกระจกสำเร็จ! ปลูกได้ทุกฤดู","สร้างเรือนกระจก")}
+function ghBuildUI(){return '<div class="card" style="text-align:center;border-style:dashed;border-color:#6fb8c9"><div style="font-size:2em">🏡</div><div><b>เรือนกระจก 6×3 (18 ช่อง)</b></div><div class="hint">ปลูกได้ทุกฤดู ไม่เหี่ยวเมื่อเปลี่ยนฤดู ฝนไม่ตกใส่ ต้องรดเองหรือใช้สปริงเกอร์ · ปลูก 🍇 องุ่นทำไวน์ได้ที่นี่เท่านั้น</div><div class="hint">ต้องการ ฟาร์ม Lv.8 ('+S.lv+') · 💰5,000 · ⚙️ เหล็ก 20 ('+S.ore.fe+') · 🟡 ทอง 5 ('+S.ore.au+')</div>'+A("ghBuild","","สร้างเรือนกระจก","b",S.lv<8||S.coins<5000||S.ore.fe<20||S.ore.au<5)+'</div>'}
+function fmode(m){S.fm=m;save();draw()}
+function spk(t){S.sps=t;save();draw()}
+function fmodeUI(){var h='<div class="seg seg4">';[["plant","<span class='l1'>🌱 ปลูก · รดน้ำ · เก็บ</span><span class='l2'>🌱 ปลูก/รด</span>"],["up","<span class='l1'>✂️ ถอนพืช</span><span class='l2'>✂️ ถอน</span>"],["spr","<span class='l1'>💧 วางสปริงเกอร์</span><span class='l2'>💧 วางสปริง</span>"],["pick","<span class='l1'>🧰 เก็บสปริงเกอร์</span><span class='l2'>🧰 เก็บสปริง</span>"]].forEach(function(m){h+=A("fmode",m[0],m[1],"sg"+(S.fm==m[0]?" on":""))});h+='</div>';
+ if(S.fm=="spr"){h+='<div class="seg">';Object.keys(SP).forEach(function(t){var d=SP[t];h+=A("spk",t,d.e+" "+d.n.replace("สปริงเกอร์","")+" x"+S.spr[t]+"<small>"+d.r+"</small>","sg"+(S.sps==t?" on":""))});h+='</div>'}
+ return h}
+var FM={fruit:{n:"ไวน์แตงโม",e:"🍷",d:7,m:3.5},grape:{n:"ไวน์องุ่น",e:"🍷",d:7,m:4},rice:{n:"สาโท",e:"🍶",d:5,m:3},corn:{n:"เหล้าข้าวโพด",e:"🥃",d:6,m:3},potato:{n:"วอดก้ามันฝรั่ง",e:"🍸",d:6,m:3},veg:{n:"ผักกาดดอง",e:"🫙",d:3,m:2.2},cabbage:{n:"กะหล่ำดอง",e:"🫙",d:3,m:2.2},tomato:{n:"มะเขือเทศดอง",e:"🥫",d:3,m:2.2},milk:{n:"ชีส",e:"🧀",d:3,m:3}};
+function fsrc(s){return s=="milk"?"pmilk":s}
+function fsrcN(s){return s=="milk"?PD.pmilk.e+" "+PD.pmilk.n:C[s].e+" "+C[s].n}
+function mbase(s){return s=="milk"?PD.pmilk.p:C[s].sell}
+function mprice(k){var s=k.slice(2);return Math.round(mbase(s)*FM[s].m*(k.charAt(0)=="a"?1.5:1)*(pk("ad")?1.1:1)*(bf("sell")?1.15:1))}
+function mname(k){var s=k.slice(2);return FM[s].e+" "+FM[s].n+(k.charAt(0)=="a"?" ⭐บ่ม":"")}
+function mkeys(){return Object.keys(S.prod).filter(function(k){return(k.indexOf("m_")==0||k.indexOf("a_")==0)&&S.prod[k]>0&&FM[k.slice(2)]})}
+function slotsFor(l){return[0,3,5,8][l]||0}
+function ferBuild(){if(S.fer.lv>=1)return;if(S.lv<4){say("ต้องการฟาร์ม Lv.4 ก่อน");return}if(S.coins<1500||S.ore.cu<10){say("วัสดุไม่พอ: 💰1,500 🟠10");return}S.coins-=1500;S.ore.cu-=10;S.fer={lv:1,slots:[null,null,null]};say("สร้างโรงหมักสำเร็จ!","สร้างโรงหมัก")}
+function ferUp(){var l=S.fer.lv;if(l<1||l>=3)return;var c=l*1200,f=l*8;if(S.coins<c||S.ore.fe<f){say("วัสดุไม่พอ");return}S.coins-=c;S.ore.fe-=f;S.fer.lv++;while(S.fer.slots.length<slotsFor(S.fer.lv))S.fer.slots.push(null);say("ขยายโรงหมักเป็น Lv."+S.fer.lv+" ช่องหมัก "+slotsFor(S.fer.lv)+" ช่อง","ขยายโรงหมัก")}
+function ferLoad(s){var i=S.fer.slots.indexOf(null);if(i<0){say("ช่องหมักเต็ม เก็บของที่เสร็จหรือขยายโรงหมักก่อน");return}var k=fsrc(s);if(!(S.prod[k]>0)){say("ไม่มีวัตถุดิบ");return}S.prod[k]--;S.fer.slots[i]={r:s,d:FM[s].d,age:0};say("ใส่"+fsrcN(s)+"ลงช่องหมัก → "+FM[s].n+" ("+FM[s].d+" วัน)")}
+function ferTake(i){i=+i;var s=S.fer.slots[i];if(!s||s.d>0)return;var k=(S.hl>=3&&s.age>=10?"a_":"m_")+s.r;S.prod[k]=(S.prod[k]||0)+1;S.fer.slots[i]=null;gain(8);say("เก็บ"+mname(k)+" 1 ชิ้น","เก็บ"+mname(k))}
+function ferTick(){var rd=0;S.fer.slots.forEach(function(s){if(!s)return;if(s.d>0){s.d--;if(s.d==0)rd++}else s.age++});return rd?" 🛢️ ของหมักเสร็จ "+rd+" ช่อง":""}
+function msell(k){if(!(S.prod[k]>0))return;var p=mprice(k);S.prod[k]--;S.coins+=p;gain(3);say("ขาย"+mname(k)+" +"+p)}
+function msellAll(){var t=0,c=0;mkeys().forEach(function(k){var n=S.prod[k];t+=mprice(k)*n;c+=n;S.prod[k]=0});if(!c){say("ไม่มีของหมักให้ขาย");return}S.coins+=t;gain(c*3);say("ขายของหมัก "+c+" ชิ้น +"+t,"ขายของหมัก "+c+" ชิ้น")}
+function ferUI(){var h='';
+ if(S.fer.lv<1)return '<div class="card" style="text-align:center;border-style:dashed"><div style="font-size:2em">🛢️</div><div><b>โรงหมัก</b></div><div class="hint">หมักผลผลิตเป็นไวน์ เหล้า ของดอง และชีส ขายได้ราคาสูงขึ้น 2-3 เท่า</div><div class="hint">ต้องการ ฟาร์ม Lv.4 ('+S.lv+') · 💰1,500 · 🟠 ทองแดง 10 ('+S.ore.cu+')</div>'+A("ferBuild","","สร้างโรงหมัก","b",S.lv<4||S.coins<1500||S.ore.cu<10)+'</div>';
+ h+='<div class="card"><div class="row"><span>🛢️ โรงหมัก Lv.'+S.fer.lv+'<small>ช่องหมัก '+S.fer.slots.length+' ช่อง</small></span>'+(S.fer.lv>=3?'<span class="hint" style="margin:0">สูงสุด</span>':A("ferUp","","ขยาย 💰"+S.fer.lv*1200+" ⚙️"+S.fer.lv*8,"b",S.coins<S.fer.lv*1200||S.ore.fe<S.fer.lv*8))+'</div></div>';
+ h+='<div class="hint">ช่องหมัก</div><div class="slots">';
+ S.fer.slots.forEach(function(s,i){if(!s)h+='<div class="slot"><div class="hint" style="margin:0">ช่อง '+(i+1)+' ว่าง</div><div style="font-size:1.5em">＋</div></div>';else{var rd=s.d<=0,r=FM[s.r],aged=rd&&S.hl>=3&&s.age>=10;h+='<div class="slot '+(rd?"rd":"go")+'"><div>'+r.e+' '+r.n+'</div><progress max="'+r.d+'" value="'+(r.d-Math.max(0,s.d))+'"></progress><div class="hint" style="margin:2px 0 6px">'+(rd?(S.hl>=3?"เสร็จแล้ว · บ่ม "+Math.min(10,s.age)+"/10 วัน"+(aged?" ⭐":""):"เสร็จแล้ว!"):"เหลือ "+s.d+" วัน")+'</div>'+(rd?A("ferTake",i,"🧺 เก็บ","b s"):"")+'</div>'}});
+ h+='</div><div class="hint">วัตถุดิบในคลัง (แตะเพื่อใส่ช่องว่าง)</div><div class="seeds" style="flex-wrap:wrap;overflow:visible">';
+ Object.keys(FM).forEach(function(s){var have=S.prod[fsrc(s)]||0;h+=A("ferLoad",s,fsrcN(s)+" x"+have+" → "+FM[s].e+" "+FM[s].d+" วัน","sd",have<1||S.fer.slots.indexOf(null)<0)});
+ var ks=mkeys();h+='</div><div class="hint">🏺 ของหมักที่เก็บแล้ว'+(ks.length?'':' (ยังไม่มี)')+'</div>';
+ if(ks.length){h+='<div class="list">';ks.forEach(function(k){h+='<div class="it"><span>'+mname(k)+' x'+S.prod[k]+'<small>ขาย '+mprice(k)+' ต่อชิ้น · ให้เป็นของขวัญชาวบ้านได้</small></span>'+A("msell",k,"ขาย","b s")+'</div>'});h+='</div><div style="margin-top:6px">'+A("msellAll","","ขายของหมักทั้งหมด","b")+'</div>'}
+ h+='<div class="hint">'+(S.hl>=3?"🍷 มีห้องใต้ดิน: ของที่ค้างในช่องหลังเสร็จครบ 10 วันเก็บได้เป็นของบ่ม (+50%)":"บ้านระดับ 3 (ห้องใต้ดิน) ปลดล็อกการบ่ม +50%")+'</div>';
+ return h}
+var HL=[{n:"กระท่อมเก่า",f:"ห้องเดียว"},{n:"บ้านไม้",f:"🍳 ครัว: ทำอาหารไม่เสียแรง · ตกแต่งได้ 4 ชิ้น",c:{coins:2000,cu:20}},{n:"บ้านสองชั้น",f:"👶 ห้องเด็กและห้องคู่ครอง · ตกแต่งได้ 8 ชิ้น",c:{coins:8000,fe:25}},{n:"บ้านหลังใหญ่ + ห้องใต้ดิน",f:"🍷 ห้องบ่ม (+50% ของหมักที่ค้างครบ 10 วัน) · ตกแต่งได้ 12 ชิ้น",c:{coins:25000,au:15}}];
+var FU={bed:{e:"🛏️",n:"เตียงนุ่ม",p:300,c:5,d:"อาหารและยาฟื้นพลังงาน/เลือดได้เพิ่ม 15%"},table:{e:"🪑",n:"โต๊ะอาหารใหญ่",p:200,c:3,d:"บัฟจากอาหารอยู่นานขึ้น +1 วัน"},rug:{e:"🧶",n:"พรมถัก",p:150,c:2,d:"ได้หัวใจกับคู่ครองเพิ่มทุกวัน (+2)"},plant:{e:"🪴",n:"กระถางสมุนไพร",p:100,c:2,d:"ได้ผักกาดสด 1 ชิ้นทุกเช้า"},lamp:{e:"🪔",n:"โคมไฟหน้าบ้าน",p:250,c:3,d:"ไล่กาตอนกลางคืน (เหมือนแมวสนิท)"},book:{e:"📚",n:"ชั้นหนังสือ",p:400,c:4,d:"ได้ EXP ทุกสายเพิ่ม 5%"},toy:{e:"🧸",n:"มุมของเล่น",p:120,c:2,d:"ลูกมีเหตุการณ์น่ารักบ่อยขึ้นและได้เงินเพิ่ม"},pic:{e:"🖼️",n:"กรอบรูปครอบครัว",p:180,c:2,d:"ของขวัญให้ชาวบ้านได้หัวใจเพิ่ม +2"},fridge:{e:"🧊",n:"ตู้เย็น",p:350,c:3,d:"ขายผลผลิตได้ราคา +5%"},bench:{e:"🛠️",n:"โต๊ะช่าง",p:450,c:3,d:"ค่าอัปเกรดอุปกรณ์ลด 10%"},tank:{e:"🐟",n:"ตู้ปลา",p:300,c:3,d:"โอกาสปลาหายากเพิ่ม +3%"},fire:{e:"🔥",n:"เตาผิง",p:500,c:4,d:"ฤดูหนาวใช้แรงทำไร่น้อยลง 1"},map:{e:"🗺️",n:"แผนที่เหมือง",p:250,c:2,d:"จุดพักในเหมืองฟื้นเลือด 40% และพลังงาน +10"}};
+function hcap(){return[0,4,8,12][S.hl]||0}
+function comfort(){return S.furn.reduce(function(a,f){return a+(f&&FU[f]?FU[f].c:0)},0)}
+function expMul(){var c=comfort();return(c>=30?1.15:c>=20?1.1:c>=10?1.05:1)*(has("book")?1.05:1)}
+function hUp(){var n=HL[S.hl+1];if(!n)return;var c=n.c;if(S.coins<c.coins||S.ore.cu<(c.cu||0)||S.ore.fe<(c.fe||0)||S.ore.au<(c.au||0)){say("วัสดุไม่พอ");return}S.coins-=c.coins;S.ore.cu-=c.cu||0;S.ore.fe-=c.fe||0;S.ore.au-=c.au||0;S.hl++;say("อัปเกรดเป็น "+HL[S.hl].n+" สำเร็จ!","อัปเกรดบ้านเป็น "+HL[S.hl].n)}
+function fupk(k){S.fp=k;save();draw()}
+function fplace(i){i=+i;if(i>=hcap())return;if(S.furn[i]){var o=FU[S.furn[i]];S.furn[i]=null;say("เก็บ"+o.n+"ออกจากบ้าน");return}var f=FU[S.fp];if(S.furn.indexOf(S.fp)>=0){say("มี"+f.n+"ในบ้านแล้ว วางซ้ำไม่ได้");return}if(S.coins<f.p){say("เงินไม่พอ");return}S.coins-=f.p;S.furn[i]=S.fp;say("วาง"+f.e+f.n+" ความอบอุ่น +"+f.c,"ตกแต่งบ้าน: "+f.n)}
+function houseUI(){var h='<div class="hint">🏠 ระดับบ้าน ('+HL[S.hl].n+')</div>';
+ HL.forEach(function(x,i){var cur=i==S.hl,lock=i>S.hl+1,c=x.c;h+='<div class="lv'+(cur?" cur":"")+(lock?" lock":"")+'"><div class="row"><span><b>'+(i?"Lv."+i+" ":"")+x.n+'</b>'+(cur?" ✅":"")+'<small>'+x.f+'</small>'+(c&&i>S.hl?'<small>ต้องการ 💰'+c.coins+(c.cu?" 🟠"+c.cu:"")+(c.fe?" ⚙️"+c.fe:"")+(c.au?" 🟡"+c.au:"")+'</small>':"")+'</span>'+(i==S.hl+1?A("hUp","","อัปเกรด","b",S.coins<c.coins||S.ore.cu<(c.cu||0)||S.ore.fe<(c.fe||0)||S.ore.au<(c.au||0)):"")+'</div></div>'});
+ var cap=hcap();h+='<div class="hint" style="margin-top:10px">🪴 ตกแต่งบ้าน ('+S.furn.filter(Boolean).length+'/'+cap+' ช่อง)'+(cap?'':' · ปลดล็อกที่บ้านไม้')+'</div>';
+ if(cap){h+='<div class="seeds" style="flex-wrap:wrap;overflow:visible">';Object.keys(FU).forEach(function(k){var f=FU[k];h+=A("fupk",k,f.e+" "+f.n+" 💰"+f.p+" +"+f.c+(has(k)?" ✓":""),"sd"+(S.fp==k?" sel":""))});h+='</div><div class="hint">'+FU[S.fp].e+' '+FU[S.fp].n+': '+FU[S.fp].d+(has(S.fp)?' (วางอยู่แล้ว)':'')+'</div><div class="furg">';
+  for(var i=0;i<12;i++){var f=S.furn[i];h+=A("fplace",i,i>=cap?"🔒":(f&&FU[f]?FU[f].e:"＋"),"fs"+(i>=cap?" lk":""),i>=cap)}h+='</div>';
+  var cf=comfort();h+='<div class="row"><span class="hint" style="margin:0">ความอบอุ่นของบ้าน '+cf+'</span><span class="hint" style="margin:0">'+(cf>=30?"หรูหรา · EXP +15%":cf>=20?"สบายมาก · EXP +10%":cf>=10?"อบอุ่น · EXP +5%":"ยังเรียบ ๆ (10/20/30 ได้ EXP +5/10/15%)")+'</span></div><div class="meter"><i style="width:'+Math.min(100,cf/30*100)+'%"></i></div>'+fxList()}
+ return h}
+function famPage(){var h='<div class="card"><div style="font-size:1.05em">👨‍👩‍👧 ครอบครัว</div>';
+ if(S.sp)h+='<div class="hint" style="margin:2px 0 0">💍 คู่ครอง: '+N[S.sp].e+' '+N[S.sp].n+' · ช่วยรดน้ำให้ 3 ช่องทุกเช้า (ลูกที่โตแล้วช่วยเพิ่มคนละ 1)</div>';
+ else if(S.eng)h+='<div class="hint" style="margin:2px 0 0">💒 หมั้นกับ'+N[S.eng.k].n+' งานแต่งอีก '+S.eng.d+' วัน</div>';
+ else h+='<div class="hint" style="margin:2px 0 0">ยังไม่มีคู่ครอง ไปผูกสัมพันธ์ที่ 🏘️ หมู่บ้าน › 💕 ชาวบ้าน</div>';
+ h+='</div>';if(S.sp||S.kids.length||S.newKid)h+='<div class="card">'+famUI()+'</div>';
+ h+='<div class="card"><div class="row"><span>👶 ห้องเด็ก<small>'+(S.hl>=2?"พร้อมใช้งาน":"ต้องอัปเกรดเป็นบ้านสองชั้นก่อน")+'</small></span></div></div>';
+ return h}
+
+var BOSS={50:{n:"ราชาโกเล็มหินโบราณ",e:"🗿",hp:260,atk:40,rw:{au:8,fe:15,coin:1000,xp:150}},100:{n:"มังกรผลึกใต้พิภพ",e:"🐉",hp:800,atk:95,rw:{au:20,fe:30,coin:5000,xp:400}}};
+function mLift(f){f=+f;var fee=f==50?150:400;if(!S.bk[f]){say("ต้องปราบบอสชั้น "+f+" ก่อน");return}if(S.en<10){say("แรงไม่พอ ต้องมีพลังงาน 10 ขึ้นไป");return}if(S.coins<fee){say("ค่าใช้ลิฟต์ไม่พอ 💰"+fee);return}S.coins-=fee;S.mode="mine";mnew(f);S.pend.push("ลงลิฟต์เหมืองไปชั้น "+f);save();draw()}
+function liftUI(){var h='<div class="card"><div style="font-size:1.05em">🛗 ลิฟต์เหมือง</div><div class="hint" style="margin:2px 0 6px">ปราบบอสแล้วใช้ลิฟต์ลงไปยังชั้นนั้นได้ทันที ข้ามชั้นบน ๆ ไปเลย ชั้นถัดไปกินแรงชั้นละ 3 ตามเดิม</div><div class="list">';
+ [50,100].forEach(function(f){var fee=f==50?150:400,ok=!!S.bk[f];h+='<div class="it"'+(ok?'':' style="opacity:.6"')+'><span>🛗 ลิฟต์ไปชั้น '+f+'<small>'+(ok?'ค่าใช้ลิฟต์ 💰'+fee+' · ต้องมีแรง 10 ขึ้นไป':'🔒 ปราบบอสชั้น '+f+' ก่อน ('+BOSS[f].e+' '+BOSS[f].n+')')+'</small></span>'+A("mLift",f,"ลงลิฟต์","b",!ok||S.en<10||S.coins<fee)+'</div>'});
+ return h+'</div></div>'}
+function bossHit(){var m=S.m;if(m.phase!="boss")return;var b=m.boss,B=BOSS[b.k],d=Math.round(matk()*3+R(0,matk()));b.hp-=d;mlog("โจมตี"+B.n+" -"+d);if(b.hp<=0){bossWin();return}bossCounter()}
+function bossCounter(){var m=S.m,B=BOSS[m.boss.k],d=Math.max(1,Math.round(B.atk-mdef()+R(0,Math.round(B.atk*0.2))));if(dogOn())d=Math.max(1,Math.round(d*dogMul()));m.hp-=d;mlog(B.n+"โจมตีกลับ -"+d);
+ if(m.hp<=0){m.hp=0;for(var k in m.loot)m.loot[k]-=Math.floor(m.loot[k]/2);mbank();S.en=Math.min(S.en,10);m.phase="dead";gainM(m.fl);S.pend.push("พ่ายแพ้ต่อบอส "+B.n+" ที่ชั้น "+m.fl+" เสียของที่ถือไปครึ่งหนึ่ง")}
+ save();draw()}
+function bossWin(){var m=S.m,k=m.boss.k,B=BOSS[k],r=B.rw;S.bk[k]=true;m.loot.au+=r.au;m.loot.fe+=r.fe;m.loot.coin+=r.coin;mbank();gainM(r.xp);S.en=Math.min(100,S.en+8);m.boss=null;m.phase="play";
+ m.s={e:"🏆",t:"ปราบ"+B.n+"สำเร็จ!",d:"ได้ 🟡"+r.au+" ⚙️"+r.fe+" 💰"+r.coin+" เข้าคลังแล้ว · ปลดล็อกลิฟต์ไปชั้น "+k,c:"good"};mlog("ปราบบอสชั้น "+k+" ปลดล็อกลิฟต์");S.pend.push("ปราบบอส "+B.n+" ที่ชั้น "+k+" ปลดล็อกลิฟต์เหมืองไปชั้น "+k);save();draw()}
+function bossFlee(){var m=S.m;if(m.phase!="boss")return;m.boss=null;mbank();m.phase="done";S.pend.push("หนีบอสที่ชั้น "+m.fl);save();draw()}
+function mFoodUI(m){var h='<div class="hint">เลือดน้อยแล้วใช่ไหม? กินผักหรือดื่มยาฟื้นเลือดได้ (กินแล้วขายไม่ได้)'+(m.phase=="boss"?" · ใช้ของ 1 ครั้ง บอสโจมตีกลับ 1 ครั้ง":"")+'</div><div class="food">';
+ var any=false;Object.keys(C).forEach(function(k){if(S.prod[k]>0){any=true;h+=A("mEat",k,C[k].e+" "+C[k].n+" x"+S.prod[k]+" <small>+"+Math.round(C[k].a*1.5)+"</small>","fd",m.hp>=mhp())}});
+ Object.keys(P).forEach(function(k){if(S.pot[k]>0){any=true;h+=A("mDrink",k,P[k].e+" "+P[k].n+" x"+S.pot[k]+" <small>+"+P[k].en+"</small>","fd",m.hp>=mhp())}});
+ Object.keys(S.meal).forEach(function(k){if(S.meal[k]>0){any=true;h+=A("mMeal",k,RC[k].e+" "+RC[k].n+" x"+S.meal[k]+" <small>+"+Math.round(RC[k].en*1.5)+"</small>","fd",false)}});
+ if(!any)h+='<span class="hint">ไม่มีของกิน เก็บเกี่ยวผักไว้ก่อนลงรอบหน้า</span>';return h+'</div>'}
+var PETS={dog:{e:"🐕",n:"หมา",buy:300},cat:{e:"🐈",n:"แมว",buy:200}};
+function petOn(k){var p=S.pets[k];return!!(p&&p.h>=50)}
+function dogOn(){return petOn("dog")}
+function dogMul(){var p=S.pets.dog;return p&&p.h>=90?0.75:0.85}
+function clean(s){return String(s||"").split("").filter(function(c){return"<>&\"'`\\".indexOf(c)<0}).join("").trim()}
+function pAdopt(k){if(S.pets[k])return;if(S.hl<1){say("ต้องมีบ้านไม้ (บ้านระดับ 1) ก่อนถึงจะรับสัตว์เลี้ยงได้");return}var d=PETS[k];if(S.coins<d.buy){say("เงินไม่พอ");return}var n=clean(S.pnm).slice(0,12)||d.n;S.coins-=d.buy;S.pets[k]={n:n,h:30,f:false,pl:false,b:S.day};S.pnm="";say("รับ"+d.n+"ชื่อ "+n+" เข้าบ้าน "+d.e,"รับเลี้ยง"+d.n+"ชื่อ "+n)}
+function pFeed(k){var p=S.pets[k];if(!p||p.f)return;if(S.feed<1){say("อาหารสัตว์หมด ซื้อเพิ่มได้ในหน้านี้");return}S.feed--;p.f=true;say("ให้อาหาร"+p.n)}
+function pPlay(k){var p=S.pets[k];if(!p||p.pl)return;if(!cost(1))return;p.pl=true;p.h=Math.min(100,p.h+5);say("เล่นกับ"+p.n+" ความสุข +5")}
+function petTick(){["dog","cat"].forEach(function(k){var p=S.pets[k];if(!p)return;if(p.f)p.h=Math.min(100,p.h+3);else p.h=Math.max(0,p.h-6);p.f=false;p.pl=false});
+ var c=S.pets.cat,txt="";if(c&&c.h>=50&&Math.random()<(c.h>=90?.5:.3)){var r=R(0,3);if(r==0){S.prod.fcat=(S.prod.fcat||0)+1;txt=" 🐈 "+c.n+"คาบปลาดุกมาฝาก"}else if(r==1){S.prod.pegg=(S.prod.pegg||0)+1;txt=" 🐈 "+c.n+"คาบไข่มาฝาก"}else{var v=R(8,25);S.coins+=v;txt=" 🐈 "+c.n+"คาบเหรียญ 💰"+v+" มาฝาก"}S.pend.push("แมว"+c.n+"คาบของมาฝากตอนเช้า")}
+ return txt}
+function petUI(){var h='<div class="hint">🐾 สัตว์เลี้ยงในบ้าน</div><div class="list">';
+ ["dog","cat"].forEach(function(k){var d=PETS[k],p=S.pets[k];
+  if(p){var on=p.h>=50,hi=p.h>=90;h+='<div class="it"><span>'+d.e+' '+p.n+'<small>💗 '+p.h+'/100 · '+(hi?"รักมาก":on?"สนิทแล้ว":"ยังไม่สนิท")+' · '+(p.f?"อิ่มแล้ว":"หิว")+'</small><small>'+(k=="dog"?"เหมืองลดดาเมจ "+(on?(hi?25:15):0)+"% · สัตว์ฟาร์มสุข +"+(on?2:0)+" ต่อวัน":"คาบของมาฝากเช้า "+(on?(hi?50:30):0)+"% · ไล่กาได้ "+(on?"✓":"✗"))+'</small></span><span style="display:flex;gap:4px">'+A("pFeed",k,"🍖","b",p.f)+A("pPlay",k,"🤲","b o",p.pl)+'</span></div>'}
+  else h+='<div class="it"><span>'+d.e+' '+d.n+'<small>'+(k=="dog"?"ลดดาเมจในเหมือง · ทำให้สัตว์ฟาร์มมีความสุข":"คาบของมาฝากทุกเช้า · ไล่กากลางคืน")+' · 💰'+d.buy+'</small></span>'+A("pAdopt",k,"รับเลี้ยง","b",S.hl<1||S.coins<d.buy)+'</div>'});
+ h+='</div>';
+ if(!S.pets.dog||!S.pets.cat)h+='<input maxlength="12" placeholder="ตั้งชื่อสัตว์เลี้ยงตัวใหม่ (เว้นว่างใช้ชื่อเดิม)" value="'+clean(S.pnm)+'" oninput="S.pnm=this.value" style="width:100%;padding:9px;border-radius:8px;border:1px solid #2c3b32;background:#101713;color:#e6efe8;font:inherit;margin-top:6px">';
+ return h+'<div class="hint">ต้องมีบ้านไม้ (บ้านระดับ 1) · ให้อาหารและเล่นทุกวัน ความสุข ≥50 ถึงมีผล · ใช้อาหารสัตว์ชุดเดียวกับสัตว์ฟาร์ม (เหลือ '+S.feed+' ชุด)</div>'}
+var NE={crow:{e:"🐦‍⬛",n:"กา"},witch:{e:"🧙‍♀️",n:"แม่มด"},fairy:{e:"🧚",n:"แฟรี่"}};
+function nightTick(){if(S.nev&&!S.nev.done)S.pend.push("ไม่ได้ตอบรับ"+NE[S.nev.k].n+"ที่มาเมื่อคืน");S.nev=null;if(Math.random()>=0.3)return"";var ks=["crow","witch","fairy"],k=ks[R(0,2)],t;
+ if(k=="crow"){var have=Object.keys(C).filter(function(c){return S.prod[c]>0}),got=[];
+  if(petOn("cat")||has("lamp")){var v=R(10,30);S.coins+=v;t="กามาตอนกลางคืนแต่ถูก"+(petOn("cat")?S.pets.cat.n:"แสงโคมไฟ")+"ไล่ไป ทิ้งขนนกวาววาวไว้ขายได้ 💰"+v}
+  else if(!have.length)t="กามาคุ้ยหาของในคืนนี้แต่ไม่เจออะไรให้ขโมย";
+  else{var n=R(1,3);for(var i=0;i<n&&have.length;i++){var c2=have[R(0,have.length-1)];S.prod[c2]--;got.push(C[c2].e+C[c2].n);have=have.filter(function(x){return S.prod[x]>0})}var v2=R(5,15);S.coins+=v2;t="กามาขโมย "+got.join(", ")+" ไป แต่ทิ้งเหรียญแวววาว 💰"+v2+" ไว้ให้ (แมวที่สนิทจะไล่กาได้)"}
+  S.nev={k:k,t:t,done:true}}
+ else if(k=="witch")S.nev={k:k,t:"แม่มดเร่ร่อนมาเคาะประตูตอนดึก ถือขวดยาแปลก ๆ มาเสนอขาย",done:false};
+ else S.nev={k:k,t:"แฟรี่ตัวน้อยโผล่มากลางแปลงผักยามราตรี พร้อมจะให้พรหนึ่งข้อ",done:false};
+ S.pend.push("เหตุการณ์ยามค่ำคืน: "+NE[k].n);return" 🌙 "+NE[k].e+" "+S.nev.t}
+function witchBuy(){var n=S.nev;if(!n||n.done||n.k!="witch")return;if(S.coins<150){say("เงินไม่พอ 💰150");return}S.coins-=150;n.done=true;if(Math.random()<.8){var i=R(0,RC.length-1);S.buf={id:i,d:3};say("🧙‍♀️ ดื่มยาแม่มด ได้บัฟ: "+RC[i].t+" (3 วัน)","ซื้อยาลึกลับจากแม่มด ได้บัฟ "+RC[i].t)}else{S.en=Math.max(0,S.en-15);say("🧙‍♀️ ยาไม่ออกฤทธิ์ ท้องไส้ปั่นป่วน พลังงาน -15","ยาแม่มดไม่ออกฤทธิ์")}}
+function witchSwap(){var n=S.nev;if(!n||n.done||n.k!="witch")return;var ks=Object.keys(C).filter(function(c){return S.prod[c]>=3});if(!ks.length){say("ต้องมีผลผลิตชนิดเดียวกันอย่างน้อย 3 ชิ้น");return}var c=ks[0],u=U().filter(function(k){return!C[k].g});S.prod[c]-=3;var got={};for(var i=0;i<5;i++){var s=u[R(0,u.length-1)];S.seeds[s]++;got[s]=(got[s]||0)+1}n.done=true;var tx=Object.keys(got).map(function(s){return C[s].e+C[s].n+" x"+got[s]}).join(" ");say("🧙‍♀️ แลก "+C[c].n+" 3 ชิ้น ได้เมล็ดแปลก 5 ถุง: "+tx,"แลกเมล็ดแปลกกับแม่มด ("+tx+")")}
+function witchGo(){var n=S.nev;if(!n||n.done)return;n.done=true;say("ไล่แม่มดไปแล้ว","ไล่แม่มดไป")}
+function fairyWish(t){var n=S.nev;if(!n||n.done||n.k!="fairy")return;n.done=true;
+ if(t=="grow"){var c=0;S.fields.forEach(function(f){f.forEach(function(p){if(p&&p.c&&p.g<C[p.c].d){p.g++;c++}})});say("🧚 พรของแฟรี่ทำให้พืช "+c+" ต้นโตขึ้นอีกหนึ่งวัน","ขอพรแฟรี่ให้พืชโต ("+c+" ต้น)")}
+ else if(t=="luck"){var v=R(60,160);S.coins+=v;gain(20);say("🧚 พรโชคลาภ ได้ 💰"+v+" และ EXP","ขอพรโชคลาภกับแฟรี่ ได้ "+v+" เหรียญ")}
+ else{var ks=Object.keys(N),k=ks[R(0,ks.length-1)];addhp(k,8);say("🧚 พรของแฟรี่ทำให้ความสัมพันธ์กับ"+N[k].n+"ดีขึ้น (+8)","ขอพรแฟรี่เรื่องความสัมพันธ์ (ได้กับ"+N[k].n+")")}}
+function nevUI(){var n=S.nev;if(!n)return"";var h='<div class="card" style="border-color:#8a6fd1"><div>🌙 ยามค่ำคืน '+NE[n.k].e+' '+NE[n.k].n+'</div><div class="hint" style="margin:2px 0 6px">'+n.t+'</div>';
+ if(n.done)h+='<div class="hint" style="margin:0">เรื่องนี้เรียบร้อยแล้ว</div>';
+ else if(n.k=="witch")h+='<div class="seg">'+A("witchBuy","","🧪 ซื้อยาลึกลับ 💰150","sg",S.coins<150)+A("witchSwap","","🌱 แลกเมล็ดแปลก (ผลผลิต 3 ชิ้น)","sg")+'</div>'+A("witchGo","","ไล่ไป","b o");
+ else h+='<div class="seg">'+A("fairyWish","grow","🌱 พรให้พืชโต","sg")+A("fairyWish","luck","🍀 พรโชคลาภ","sg")+'</div>'+A("fairyWish","heart","💖 พรให้ความสัมพันธ์","sg");
+ return h+'</div>'}
+
+function has(k){return S.furn.indexOf(k)>=0}
+function homeTick(){var t="";if(has("plant")){S.prod.veg=(S.prod.veg||0)+1;t+=" 🪴 เก็บผักกาดจากกระถางสมุนไพร 1 ชิ้น"}if(has("rug")&&S.sp){S.hp[S.sp]=Math.min(200,S.hp[S.sp]+2);t+=" 🧶 บรรยากาศอบอุ่นกับคู่ครอง"}return t}
+function fxList(){var l=S.furn.filter(function(f){return f&&FU[f]});if(!l.length)return"";return'<div class="hint" style="margin-top:6px">✨ ผลที่ใช้งานอยู่: '+l.map(function(f){return FU[f].e+" "+FU[f].d}).join(" · ")+'</div>'}
+var KS=[[0,"ทารก"],[14,"เด็กเล็ก"],[42,"เด็ก"],[84,"วัยรุ่น"],[112,"ผู้ใหญ่"]];
+function ksi(k){var a=S.day-k.b,s=0;KS.forEach(function(x,i){if(a>=x[0])s=i});return s}
+function knext(k){var s=ksi(k);return s<4?KS[s+1][1]+"ในอีก "+(KS[s+1][0]-(S.day-k.b))+" วัน":"โตเต็มวัยแล้ว"}
+var KJ={water:{n:"ช่วยรดน้ำ",e:"💧",min:1,d:"รดน้ำช่องที่แห้งให้ทุกเช้า (เด็กเล็ก 1 · เด็ก 2 · วัยรุ่น 3 · ผู้ใหญ่ 5 ช่อง)"},feed:{n:"ดูแลสัตว์",e:"🐄",min:2,d:"ให้อาหารสัตว์ฟาร์มให้ทุกเช้า (เด็ก 2 · วัยรุ่น 4 · ผู้ใหญ่ 8 ตัว) ใช้อาหารสัตว์ของฟาร์ม"},harvest:{n:"เก็บเกี่ยว",e:"🧺",min:3,d:"เก็บผลผลิตที่สุกแล้วให้ (วัยรุ่น 1 · ผู้ใหญ่ 3 ช่อง)"},fish:{n:"ตกปลา",e:"🎣",min:4,d:"ตกปลาได้ทุกเช้า 1-2 ตัว ตามเลเวลตกปลาของคุณ"},mine:{n:"ขุดแร่",e:"⛏️",min:4,d:"ขุดแร่ให้ทุกเช้า ตามเลเวลเหมืองของคุณ"},ferm:{n:"ดูแลโรงหมัก",e:"🛢️",min:4,d:"เก็บของหมักที่เสร็จแล้วเข้าคลังให้ทุกเช้า"}};
+function kjob(a){var p=a.split(":"),k=S.kids[+p[0]];if(!k||!KJ[p[1]]||ksi(k)<KJ[p[1]].min)return;k.j=(k.j==p[1]?"":p[1]);save();draw()}
+function kidWork(){var out=[];S.kids.forEach(function(k){var s=ksi(k),j=k.j||(s>=1?"water":"");if(!j||!KJ[j]||s<KJ[j].min)return;var nm=k.n;
+ if(j=="water"){var cnt=[0,1,2,3,5][s],dry=[],n=0;S.fields.forEach(function(f){f.forEach(function(p){if(p&&p.c&&!p.w)dry.push(p)})});while(n<cnt&&dry.length){dry.splice(R(0,dry.length-1),1)[0].w=true;n++}if(n)out.push(nm+"รดน้ำ "+n+" ช่อง")}
+ else if(j=="feed"){var cap=[0,0,2,4,8][s],n2=0;S.an.forEach(function(a){if(n2<cap&&!a.f&&S.feed>0){a.f=true;S.feed--;n2++}});if(n2)out.push(nm+"ให้อาหารสัตว์ "+n2+" ตัว")}
+ else if(j=="harvest"){var cap2=s>=4?3:1,n3=0;S.fields.forEach(function(f){f.forEach(function(p,i){if(n3<cap2&&p&&p.c&&p.g>=C[p.c].d){S.prod[p.c]+=1+R(1,2);if(C[p.c].rg){p.g=C[p.c].d-C[p.c].rg}else f[i]=null;n3++}})});if(n3)out.push(nm+"เก็บเกี่ยวให้ "+n3+" ช่อง")}
+ else if(j=="fish"){var sp=S.fl>=6?2:S.fl>=3?1:0,n4=R(1,2),got=[];for(var q=0;q<n4;q++){var fk=fpick(sp);if(fk){S.prod[fk]=(S.prod[fk]||0)+1;got.push(FI[fk].n)}}if(got.length)out.push(nm+"ตกปลาได้ "+got.join(", "))}
+ else if(j=="mine"){var cu=R(2,4),fe=S.ml>=3?R(1,3):0,au=S.ml>=6?R(0,2):0;S.ore.cu+=cu;S.ore.fe+=fe;S.ore.au+=au;out.push(nm+"ขุดแร่ได้ 🟠"+cu+(fe?" ⚙️"+fe:"")+(au?" 🟡"+au:""))}
+ else if(j=="ferm"){var n5=0;S.fer.slots.forEach(function(sl,i){if(sl&&sl.d<=0){var key=(S.hl>=3&&sl.age>=10?"a_":"m_")+sl.r;S.prod[key]=(S.prod[key]||0)+1;S.fer.slots[i]=null;n5++}});if(n5)out.push(nm+"เก็บของหมักให้ "+n5+" ช่อง")}});
+ if(out.length)S.pend.push("ลูก ๆ ช่วยงาน: "+out.join(" · "));return out.length?" 👨‍👩‍👧 "+out.join(" · "):""}
+function cook(i){var r=RC[i];if(r.u>(r.k=="f"?S.fl:S.lv))return;var ok=r.i.every(function(x){return(S.prod[x[0]]||0)>=x[1]});if(!ok){say("วัตถุดิบไม่พอ");return}if(S.en<ck()){say("แรงไม่พอ ต้องมีพลังงาน 2 ถึงจะทำอาหารได้");return}
+ S.en-=ck();r.i.forEach(function(x){S.prod[x[0]]-=x[1]});S.meal[i]=(S.meal[i]||0)+1;gain(4);say("ทำ"+r.n+"สำเร็จ","ทำ"+r.n)}
+function eatm(i){var r=RC[i];if(!S.meal[i])return;S.meal[i]--;S.en=Math.min(100,S.en+r.en);S.buf={id:+i,d:r.d+(has("table")?1:0)};say("กิน"+r.n+" พลังงาน +"+r.en+" ได้บัฟ: "+r.t+" ("+(r.d+(has("table")?1:0))+" วัน)","กิน"+r.n+" ได้บัฟ "+r.t)}
+function mMeal(i){var m=S.m,r=RC[i];if(!S.meal[i])return;S.meal[i]--;S.buf={id:+i,d:r.d+(has("table")?1:0)};var hh=hv(Math.round(r.en*1.5));m.hp=Math.min(mhp(),m.hp+hh);mlog("กิน"+r.n+" เลือด +"+hh+" · บัฟ "+r.t);if(m.phase=="boss"){bossCounter();return}save();draw()}
+function foodUI(){var h='<div class="hint">🍳 ทำอาหาร (ใช้พลังงาน 2) · กินแล้วได้บัฟครั้งละ 1 อย่าง</div><div class="list">';
+ RC.forEach(function(r,i){var lock=r.u>(r.k=="f"?S.fl:S.lv),ok=!lock&&r.i.every(function(x){return(S.prod[x[0]]||0)>=x[1]});
+  var ing=r.i.map(function(x){return (C[x[0]]||FI[x[0]]||PD[x[0]]).e+(S.prod[x[0]]||0)+"/"+x[1]}).join(" ");
+  h+='<div class="it"'+(lock?' style="opacity:.5"':'')+'><span>'+(lock?"🔒":r.e)+' '+r.n+'<small>'+(lock?"ปลดล็อก"+(r.k=="f"?"ตกปลา":"ฟาร์ม")+" Lv."+r.u:ing)+'</small><small>⚡+'+r.en+' · '+r.t+' '+r.d+' วัน</small></span>'+A("cook",i,"ทำ","b",!ok||S.en<ck())+'</div>'});
+ h+='</div>';var ms=Object.keys(S.meal).filter(function(k){return S.meal[k]>0});
+ if(ms.length){h+='<div class="hint">🍽️ อาหารที่ทำไว้</div><div class="list">';ms.forEach(function(k){var r=RC[k];h+='<div class="it"><span>'+r.e+' '+r.n+' x'+S.meal[k]+'<small>⚡+'+r.en+' · '+r.t+' '+r.d+' วัน</small></span>'+A("eatm",k,"กิน","b")+'</div>'});h+='</div>'}
+ return h}
+function mhp(){return 40+S.eq.a*10+(bf("hp")?20:0)+(S.ml-1)*3}
+function matk(){return 2+S.eq.w*2+(bf("atk")?3:0)}
+function mdef(){return S.eq.a+(bf("def")?2:0)}
+function R(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function Z(){return{cu:0,fe:0,au:0,coin:0}}
+function mlog(t){S.m.log.unshift(t);if(S.m.log.length>3)S.m.log.pop()}
+function ltx(L){var p=[];["cu","fe","au"].forEach(function(k){if(L[k])p.push(OR[k].e+L[k])});if(L.coin)p.push("💰"+L.coin);return p.length?p.join(" "):"ไม่ได้อะไรเลย"}
+function mcost(t){var l=S.eq[t],d=(pk("vk")?0.85:1)*(has("bench")?0.9:1);return{cu:Math.round(l*4*d),fe:Math.round((l*3+(t=="p"?2:0))*d),au:t=="p"&&l>=2?l-1:0,coin:Math.round(l*60*d)}}
+function mcan(t){var c=mcost(t);return S.ore.cu>=c.cu&&S.ore.fe>=c.fe&&S.ore.au>=c.au&&S.coins>=c.coin}
+function mup(t){if(!mcan(t))return;var c=mcost(t);S.ore.cu-=c.cu;S.ore.fe-=c.fe;S.ore.au-=c.au;S.coins-=c.coin;S.eq[t]++;var nm={w:"อาวุธ",a:"เกราะ",p:"จอบ"}[t];say("ตี"+nm+"เป็น Lv."+S.eq[t]+" สำเร็จ","อัปเกรด"+nm+"เป็น Lv."+S.eq[t])}
+function mnew(sf){sf=sf||0;S.m={fl:sf,hp:mhp(),loot:Z(),got:Z(),phase:"play",s:sf?{e:"🛗",t:"ลิฟต์ถึงชั้น "+sf,d:"ลงมาโดยลิฟต์ ข้ามชั้นบน ๆ ไปได้เลย",c:"good"}:{e:"⛏️",t:"หน้าเหมือง",d:"อากาศเย็นชื้น เสียงหยดน้ำก้องมาจากข้างล่าง",c:""},log:[sf?"ลงลิฟต์มาถึงชั้น "+sf:"เตรียมตัวให้พร้อมก่อนลงนะ"]}}
+function mEnter(){if(S.en<10){say("แรงไม่พอ ต้องมีพลังงาน 10 ขึ้นไปถึงจะลงเหมืองได้");return}S.mode="mine";mnew();save();draw()}
+function mbank(){var m=S.m;["cu","fe","au"].forEach(function(k){S.ore[k]+=m.loot[k];m.got[k]+=m.loot[k]});S.coins+=m.loot.coin;m.got.coin+=m.loot.coin;m.loot=Z()}
+function mDive(){var m=S.m;if(S.en<3){mlog("แรงหมดแล้ว ต้องกลับขึ้นหรือกินของ");save();draw();return}
+ S.en-=3;m.fl++;var f=m.fl,s,tier=f<5?"cu":f<10?"fe":"au";if(f>S.maxfl)S.maxfl=f;
+ if(BOSS[f]&&!S.bk[f]){m.phase="boss";m.boss={k:f,hp:BOSS[f].hp,mx:BOSS[f].hp};m.s={e:BOSS[f].e,t:"บอสชั้น "+f+": "+BOSS[f].n,d:"ทางลงถูกขวางไว้ ต้องสู้!",c:"bad"};mlog("เจอบอส "+BOSS[f].n);save();draw();return}
+ if(f%5==0){mbank();var hh=Math.round(mhp()*(has("map")?0.4:0.3));m.hp=Math.min(mhp(),m.hp+hh);S.en=Math.min(100,S.en+(has("map")?10:8));s={e:"🏕️",t:"จุดพักชั้น "+f,d:"เก็บของที่ถือมาเข้าคลังให้แล้ว และฟื้นเลือด +"+hh+" พลังงาน +"+(has("map")?10:8),c:"good"};mlog("ถึงจุดพัก ของปลอดภัยแล้ว")}
+ else{var r=Math.random();
+  if(r<.35){var ok=S.eq.p>=OR[tier].need,n=ok?1+R(0,S.eq.p)+(bf("ore")?1:0)+(pk("gb")&&Math.random()<.4?1:0):0;
+   if(ok){m.loot[tier]+=n;gainM(3*n);s={e:"⛏️",t:"เจอเส้นแร่"+OR[tier].n,d:"ขุดได้ "+OR[tier].e+" x"+n,c:"good"};mlog("ขุดได้"+OR[tier].n+" x"+n)}
+   else{s={e:"🪨",t:"เส้นแร่"+OR[tier].n,d:"แข็งเกินกว่าจอบเล่มนี้จะขุดไหว ต้องอัปเกรดจอบ",c:""};mlog("ขุดไม่ไหว จอบอ่อนไป")}}
+  else if(r<.7){var mo=MON[R(0,3)],pw=f*2+R(0,3),dm=Math.max(1,Math.round((pw-mdef()-matk()*0.5)*(dogOn()?dogMul():1))),cn=f*2,ore=Math.random()<.3?1:0;
+   m.hp-=dm;m.loot.coin+=cn;if(ore)m.loot[tier]++;
+   s={e:mo[1],t:mo[0]+" โจมตี!",d:"คุณโต้กลับและชนะ เสียเลือด "+dm+" ได้ 💰"+cn+(ore?" + "+OR[tier].e+"1":""),c:"bad"};mlog("สู้"+mo[0]+" เสียเลือด -"+dm)}
+  else if(r<.8){var d2=Math.max(1,Math.round((f*1.5-mdef()*0.5)*(dogOn()?dogMul():1)));m.hp-=d2;s={e:"🕳️",t:"กับดักหิน!",d:"พื้นยุบ เสียเลือด "+d2,c:"bad"};mlog("ติดกับดัก -"+d2)}
+  else{m.hp=Math.min(mhp(),m.hp+2);s={e:"💎",t:"ชั้นสงบ",d:"ผลึกเรืองแสงทำให้ใจสงบ ฟื้นเลือด +2",c:"good"};mlog("ชั้นนี้เงียบสงบ")}}
+ m.s=s;
+ if(m.hp<=0){m.hp=0;for(var k in m.loot)m.loot[k]-=Math.floor(m.loot[k]/2);mbank();S.en=Math.min(S.en,10);m.phase="dead";gainM(f);S.pend.push("สลบในเหมืองที่ชั้น "+f+" เสียของที่ถือไปครึ่งหนึ่ง")}
+ save();draw()}
+function mLeave(){var m=S.m;mbank();m.phase="done";gainM(m.fl*3);S.pend.push("ลงเหมืองถึงชั้น "+m.fl+" ได้ "+ltx(m.got));save();draw()}
+function mEat(k){var m=S.m;if(!S.prod[k]||m.hp>=mhp())return;S.prod[k]--;var hh=hv(Math.round(C[k].a*1.5));m.hp=Math.min(mhp(),m.hp+hh);mlog("กิน"+C[k].n+" เลือด +"+hh);if(m.phase=="boss"){bossCounter();return}save();draw()}
+function mDrink(k){var m=S.m;if(!S.pot[k]||m.hp>=mhp())return;S.pot[k]--;m.hp=Math.min(mhp(),m.hp+hv(P[k].en));mlog("ดื่ม"+P[k].n+" เลือด +"+hv(P[k].en));if(m.phase=="boss"){bossCounter();return}save();draw()}
+function mAgain(){if(S.en<10){mlog("แรงไม่พอลงรอบใหม่");save();draw();return}mnew();save();draw()}
+function mExit(){S.mode="farm";S.tab="mine";S.m=null;S.msg="กลับขึ้นมาที่ฟาร์มแล้ว";save();draw()}
+function drawMine(){var m=S.m,h="";if(S.up){m.lvup=(m.lvup||"")+" "+S.up;mlog(S.up);S.up=""}
+ h+='<div class="mine"><div class="fl">⛏️ ชั้น '+(m.fl||"-")+'<small>เหมืองใต้ฟาร์ม</small></div>';
+ h+='<div class="eq"><span>⚔️ Lv.'+S.eq.w+' · แรง '+matk()+'</span><span>🛡️ Lv.'+S.eq.a+' · กัน '+mdef()+'</span><span>⛏️ Lv.'+S.eq.p+'</span>'+(S.buf?'<span>'+RC[S.buf.id].e+' '+RC[S.buf.id].t+'</span>':'')+'</div>';
+ h+='<div class="row"><span>❤️ เลือด</span><span>'+m.hp+'/'+mhp()+'</span></div><progress value="'+m.hp+'" max="'+mhp()+'" style="accent-color:#e5647c"></progress>';
+ h+='<div class="row"><span>⚡ พลังงาน</span><span>'+S.en+'/100</span></div><progress value="'+S.en+'" max="100" style="accent-color:#7ab0e6"></progress>';
+ h+='<div class="row"><span>⛏️ ฝีมือขุด Lv.'+S.ml+'</span><span>EXP '+S.mx+'/'+(S.ml*100)+'</span></div><progress value="'+S.mx+'" max="'+(S.ml*100)+'" style="accent-color:#e0b043"></progress>';
+ h+='<div class="depth">';for(var i=1;i<=5;i++)h+='<i class="'+(i==5?"cp ":"")+(m.fl>0&&(m.fl%5==0||m.fl%5>=i)?"on":"")+'"></i>';h+='</div>';
+ if(m.phase=="play"){
+  h+='<div class="risk">🎒 ของที่ถืออยู่ (เสี่ยงหายถ้าเลือดหมด): <b>'+ltx(m.loot)+'</b></div>';
+  h+='<div class="scene '+(m.s.c||"")+'"><div class="big">'+m.s.e+'</div><div class="t">'+m.s.t+'</div><div class="d">'+m.s.d+'</div></div>';
+  h+='<div class="acts"><button class="btn go" onclick="mDive()" '+(S.en<3?"disabled":"")+'>⬇️ ลงต่อ<small>ไปชั้น '+(m.fl+1)+' · กินแรง 3</small></button><button class="btn up" onclick="mLeave()" '+(m.fl==0?"disabled":"")+'>⬆️ พอแค่นี้<small>เก็บของทั้งหมด</small></button></div>';
+  h+='<div class="hint">เลือดน้อยแล้วใช่ไหม? กินผักหรือดื่มยาฟื้นเลือดได้ (กินแล้วขายไม่ได้)</div><div class="food">';
+  var any=false;Object.keys(C).forEach(function(k){if(S.prod[k]>0){any=true;h+=A("mEat",k,C[k].e+" "+C[k].n+" x"+S.prod[k]+" <small>+"+Math.round(C[k].a*1.5)+"</small>","fd",m.hp>=mhp())}});
+  Object.keys(P).forEach(function(k){if(S.pot[k]>0){any=true;h+=A("mDrink",k,P[k].e+" "+P[k].n+" x"+S.pot[k]+" <small>+"+P[k].en+"</small>","fd",m.hp>=mhp())}});
+  Object.keys(S.meal).forEach(function(k){if(S.meal[k]>0){any=true;h+=A("mMeal",k,RC[k].e+" "+RC[k].n+" x"+S.meal[k]+" <small>+"+Math.round(RC[k].en*1.5)+"</small>","fd",false)}});
+  if(!any)h+='<span class="hint">ไม่มีของกิน เก็บเกี่ยวผักไว้ก่อนลงรอบหน้า</span>';
+  h+='</div><div class="log">'+m.log.map(function(t){return"› "+t}).join("<br>")+'</div>'}
+ else if(m.phase=="boss"){var BB=BOSS[m.boss.k];
+  h+='<div class="scene bad"><div class="big">'+BB.e+'</div><div class="t">บอสชั้น '+m.boss.k+': '+BB.n+'</div><div class="d">เลือดบอส '+m.boss.hp+'/'+m.boss.mx+'</div></div><progress value="'+m.boss.hp+'" max="'+m.boss.mx+'" style="accent-color:#e5647c;margin:4px 0"></progress>';
+  h+='<div class="acts"><button class="btn go" onclick="bossHit()">⚔️ โจมตี<small>แรงโจมตี '+matk()+'</small></button><button class="btn ex" onclick="bossFlee()">🏃 ถอยหนี<small>เก็บของที่ถืออยู่</small></button></div>';
+  h+=mFoodUI(m)+'<div class="log">'+m.log.map(function(t){return"› "+t}).join("<br>")+'</div>'}
+ else{var dead=m.phase=="dead";
+  h+='<div class="scene '+(dead?"bad":"good")+'"><div class="big">'+(dead?"😵":"🏠")+'</div><div class="t">'+(dead?"สลบในเหมือง!":"กลับขึ้นมาอย่างปลอดภัย")+'</div><div class="d">'+(dead?"เพื่อนบ้านลากกลับมา ของที่ถือไปหายครึ่งหนึ่ง พลังงานเหลือน้อย":"ลงไปถึงชั้น "+m.fl+" เก็บของเข้าคลังเรียบร้อย")+'</div></div>';
+  h+='<div class="risk" style="border-color:#3d6b52;background:#12201a;color:#bfe8cf">📦 ได้กลับมารอบนี้: <b style="color:#e5ffe9">'+ltx(m.got)+'</b></div>'+(m.lvup?'<div class="hint" style="color:#ffd978">'+m.lvup+'</div>':'');
+  h+='<div class="acts"><button class="btn go" onclick="mAgain()" '+(S.en<10?"disabled":"")+'>⬇️ ลงรอบใหม่<small>ต้องมีแรง 10+</small></button><button class="btn ex" onclick="mExit()">🏠 กลับฟาร์ม<small>ไปตีเหล็ก/นอนพัก</small></button></div>'}
+ h+='</div>';document.getElementById("app").innerHTML=h}
+function draw(){fix();var ap=document.getElementById("app");ap.className=S.mode=="mine"?"box mn":"box";if(S.mode=="mine"){drawMine();return}var se=SE[sn()],h="";
+ h+='<div class="chips"><span class="chip">📅 วันที่ '+S.day+'</span><span class="chip">'+SI[sn()]+' '+se+' · เหลือ '+sl()+' วัน</span><span class="chip">'+WE[S.w]+'</span><span class="chip">💰 '+S.coins+'</span>'+(S.sp?'<span class="chip">💍 '+N[S.sp].n+'</span>':S.eng?'<span class="chip">💒 หมั้นกับ'+N[S.eng.k].n+'</span>':'')+(S.buf?'<span class="chip">'+RC[S.buf.id].e+' '+RC[S.buf.id].t+' · '+S.buf.d+' วัน</span>':'')+'</div>';
+ h+='<div class="bars"><div><div class="row"><span>⚡ พลังงาน</span><span>'+S.en+'/100</span></div><progress value="'+S.en+'" max="100" style="accent-color:#7ab0e6"></progress></div>';
+ var sk=S.tab=="fish"?["🎣 ตกปลา",S.fl,S.fx]:S.tab=="mine"?["⛏️ เหมือง",S.ml,S.mx]:["🏡 ฟาร์ม",S.lv,S.xp];
+ h+='<div><div class="row"><span>'+sk[0]+' Lv.'+sk[1]+'</span><span>EXP '+sk[2]+'/'+(sk[1]*100)+'</span></div><progress value="'+sk[2]+'" max="'+(sk[1]*100)+'" style="accent-color:#e0b043"></progress></div></div>';
+ h+='<div class="hint" style="margin:4px 0 0;text-align:center">🏡 Lv.'+S.lv+' · 🎣 Lv.'+S.fl+' · ⛏️ Lv.'+S.ml+'</div>';
+ h+=subBar();h+='<div class="tb'+(S.tab=="plot"?"":" lst")+'">';
+ if(S.tab=="plot"){var cs=C[S.sel];h+=nevUI();
+  h+='<button class="dd" onclick="tdd()"><span>'+cs.e+' '+cs.n+' <small>เมล็ด x'+S.seeds[S.sel]+' · '+si(S.sel)+'</small></span><span>'+(S.dd?"▲":"▼")+'</span></button>';
+  if(S.dd){h+='<div class="ddl">';Object.keys(C).forEach(function(k){var c=C[k],lock=c.u>S.lv,off=!lock&&((!IN(k)&&S.fi!=2)||(!!c.g&&S.fi!=2));h+='<button class="ddi'+(S.sel==k?" on":"")+(lock||off?" off":"")+'"'+(lock?" disabled":"")+' onclick="ps(this.dataset.a)" data-a="'+k+'"><span>'+(lock?"🔒":c.e)+' '+c.n+'</span><small>'+(lock?"ปลดล็อก Lv."+c.u:off?(c.g?"ปลูกในเรือนกระจกเท่านั้น":"ไม่ใช่ฤดู "+si(k)):"x"+S.seeds[k]+" · "+si(k)+" · โต "+c.d+" วัน"+(c.rg?" · เก็บซ้ำทุก "+c.rg+" วัน":""))+'</small></button>'});h+='</div>'}
+  h+='<div class="seg seg3">';
+  [0,1,2].forEach(function(i){var fl=S.fields[i];if(i==2&&!fl){h+=A("fs",i,"🏡 เรือนกระจก 🔒","sg"+(S.fi==i?" on":""));return}var r=fl.filter(function(p){return p&&p.c&&p.g>=C[p.c].d}).length;h+=A("fs",i,(i==2?"🏡 เรือนกระจก":"🌱 แปลงผัก "+(i+1))+(r?" ✨"+r:""),"sg"+(S.fi==i?" on":""))});
+  h+='</div>';var gh=S.fi==2;
+  if(gh&&!S.fields[2])h+=ghBuildUI();
+  else{h+=fmodeUI();var cv=covSet(S.fi);
+   h+='<div class="grid'+(gh?" six gl":"")+'">';
+   S.fields[S.fi].forEach(function(p,i){var cc=cv[i]&&!(p&&p.s)?" cv":"";
+    if(!p)h+=A("tap",i,"<b>＋</b><span>ว่าง</span>","plot"+cc);
+    else if(p.s)h+=A("tap",i,"<b>"+SP[p.s].e+"</b><span>สปริง</span>","plot sp");
+    else{var c=C[p.c],r=p.g>=c.d;h+=A("tap",i,"<b>"+(r?c.e:(p.g?"🌿":"🌱"))+"</b>"+(gh?"":"<span>"+c.n+"</span>")+"<span>"+(r?"เก็บได้":(p.w?"💧 ":"")+p.g+"/"+c.d)+"</span>","plot"+(p.w?" wet":"")+(r?" rdy":"")+cc)}});
+   h+='</div><div class="hint" style="text-align:center">'+(gh?"🌐 ปลูกได้ทุกฤดู ไม่เหี่ยว · ":"")+'ปลูก '+ec(5)+' · รดน้ำ '+ec(3)+' · เก็บ '+ec(4)+' พลังงาน'+(gh?"":" · ฤดูเปลี่ยนในอีก "+sl()+" วัน")+'</div>'}
+  h+=(S.ev?'<div class="hint" style="text-align:center">📣 '+S.ev.t+'</div>':'')+(S.fc&&S.fc.d==S.day&&fcDay()&&!S.fc.done?'<div class="hint" style="text-align:center">🏆 วันนี้แข่งตกปลา ไปที่ 🌲 ออกหาของ › 🎣</div>':'')+(S.newKid?'<div class="hint" style="text-align:center">👶 มีสมาชิกใหม่! ไปตั้งชื่อที่ 🏠 บ้าน › 👨‍👩‍👧 ครอบครัว</div>':'')}
+ if(S.tab=="shop"){h+='<div class="hint">เมล็ดพันธุ์'+(pk("ml")?" (ลด 10% จากเหม่ยหลิน)":"")+'</div><div class="list">';
+  U().forEach(function(k){h+='<div class="it"><span>'+C[k].e+' เมล็ด'+C[k].n+'<small>โต '+C[k].d+' วัน · '+si(k)+' · มี '+S.seeds[k]+'</small></span>'+A("buy",k,"ซื้อ "+bp(k))+'</div>'});
+  h+='</div><div class="hint">ยาบำรุงกำลัง'+(pk("hm")?" (ลด 20% จากเฮนรี่)":"")+'</div><div class="list">';
+  Object.keys(P).forEach(function(k){h+='<div class="it"><span>'+P[k].e+' '+P[k].n+'<small>พลังงาน +'+P[k].en+' · มี '+S.pot[k]+'</small></span>'+A("buyp",k,"ซื้อ "+pp(k))+'</div>'});
+  h+='</div><div class="hint">ขายผลผลิต'+(pk("ad")?" (+10% จากเอเดรียน)":"")+'</div><div class="list">';
+  U().forEach(function(k){h+='<div class="it"><span>'+C[k].e+' '+C[k].n+'<small>มี '+S.prod[k]+' ชิ้น</small></span>'+A("sell",k,"ขาย "+sp(k),"b s",!S.prod[k])+'</div>'});h+='</div>';h+=sprShopUI()}
+ if(S.tab=="bag"){h+=foodUI();h+='<div class="hint">เหนื่อยก็กินผักหรือดื่มยาเพิ่มแรงได้ (กินแล้วขายไม่ได้นะ)</div><div class="list">';
+  Object.keys(P).forEach(function(k){h+='<div class="it"><span>'+P[k].e+' '+P[k].n+'<small>x'+S.pot[k]+'</small></span>'+A("drink",k,"ดื่ม +"+P[k].en+"⚡","b",!S.pot[k]||S.en>=100)+'</div>'});
+  U().forEach(function(k){h+='<div class="it"><span>'+C[k].e+' '+C[k].n+'<small>เมล็ด x'+S.seeds[k]+' · ผลผลิต x'+S.prod[k]+'</small></span>'+A("eat",k,"กิน +"+C[k].a+"⚡","b",!S.prod[k]||S.en>=100)+'</div>'});h+='</div>'}
+ if(S.tab=="npc"){var k=S.npc,n=N[k];h+='<button class="dd" onclick="tdd()"><span>'+n.e+' '+n.n+' <small>♥ '+hs(k)+'/10</small></span><span>'+(S.dd?"▲":"▼")+'</span></button>';
+  if(S.dd){h+='<div class="ddl">';Object.keys(N).forEach(function(j){h+='<button class="ddi'+(S.npc==j?" on":"")+'" onclick="np(this.dataset.a)" data-a="'+j+'"><span>'+N[j].e+' '+N[j].n+'</span><small>♥ '+hs(j)+'/10'+(N[j].rom?'':' · มีคู่แล้ว')+(S.td[j]?' · คุยแล้ว':'')+'</small></button>'});h+='</div>'}
+  h+='<div class="card"><div style="font-size:1.1em">'+n.e+' '+n.n+'</div><div>'+HR(k)+' <small style="color:#93a99b">'+hs(k)+'/10</small></div><div class="hint" style="margin:4px 0 8px">'+(n.perk?(pk(k)?"✅ ":"🔒 ถึง 3 หัวใจ: ")+n.perk:"ไม่มีสิทธิพิเศษพิเศษ แต่เรื่องราวจะลึกขึ้นเมื่อหัวใจสูง")+'</div>'+A("talk",k,"💬 คุย (+3)","b",S.td[k])+'</div>';h+=loveUI(k);
+  h+='<div class="hint">ให้ของขวัญ ('+(S.gd[k]?"วันนี้ให้แล้ว":"วันละ 1 ครั้ง")+') · 💖 ชอบมาก +20 · 👍 ชอบ +10 · อื่น ๆ +4 · ของหมัก +15 (บ่ม +20)</div><div class="seeds" style="flex-wrap:wrap;overflow:visible">';
+  var own=Object.keys(C).filter(function(c){return S.prod[c]>0}).concat(mkeys());
+  own.forEach(function(c){var m=/^[ma]_/.test(c);h+=A("gift",c,(m?mname(c):C[c].e+" "+C[c].n)+" x"+S.prod[c]+(m?" 💖":(n.love.indexOf(c)>=0?" 💖":n.like.indexOf(c)>=0?" 👍":"")),"sd",S.gd[k])});
+  if(!own.length)h+='<span class="hint">ยังไม่มีผลผลิตให้เป็นของขวัญ</span>';h+='</div>';h+=sceneUI(k)}
+ if(S.tab=="quest"){var q=S.q,have=S.prod[q.k]||0,left=7-((S.day-1)%7);
+  h+='<div class="card"><div style="font-size:1.05em">📜 เควสต์ประจำสัปดาห์จาก Farm System</div><div class="hint" style="margin:2px 0 8px">'+["[ ซามูเอลต้องการวัตถุดิบสำหรับงานของเมือง ]","[ พ่อค้าในเมืองสั่งของด่วน ]","[ เทศกาลเก็บเกี่ยวใกล้มาถึง ]"][q.wk%3]+'</div>';
+  h+='<div>ส่งมอบ '+C[q.k].e+' <b>'+C[q.k].n+'</b> '+Math.min(have,q.n)+'/'+q.n+' ชิ้น</div><progress value="'+Math.min(have,q.n)+'" max="'+q.n+'" style="accent-color:#e0b043;margin:6px 0"></progress>';
+  h+='<div>🎁 รางวัล 💰 '+Math.round(q.r*(pk("sb")?1.25:1))+(pk("sb")?" (รวมโบนัสซามูเอล)":"")+' + EXP '+q.xp+'</div><div class="hint">'+(q.done?"✅ ส่งมอบแล้ว รอเควสต์ใหม่":"เหลืออีก "+left+" วันในสัปดาห์นี้")+'</div>'+A("claim","","ส่งมอบ","b",q.done||have<q.n)+'</div>';h+=festUI()}
+ if(S.tab=="mine"){var o=S.ore;h+='<div class="card"><div style="font-size:1.05em">⛏️ เหมืองใต้ฟาร์ม</div><div class="hint" style="margin:2px 0 8px">ลึกที่สุด: ชั้น '+S.maxfl+' · ลงเหมืองต้องมีพลังงาน 10 ขึ้นไป</div><div style="margin-bottom:8px">คลังแร่: 🟠 '+o.cu+' · ⚙️ '+o.fe+' · 🟡 '+o.au+'</div>'+A("mEnter","","⬇️ ลงเหมือง","b",S.en<10)+'</div>'+liftUI()+'<div class="hint">🔨 ร้านตีเหล็กของวิคเตอร์'+(pk("vk")?" (ลด 15% จากวิคเตอร์)":"")+'</div><div class="list">';
+  [["w","⚔️ อาวุธ","แรงโจมตี "+matk()],["a","🛡️ เกราะ","เลือดสูงสุด "+mhp()+" · กัน "+mdef()],["p","⛏️ จอบ","ขุดแร่ได้ถึง"+["","ทองแดง","เหล็ก","ทอง"][Math.min(3,S.eq.p)]]].forEach(function(x){var c=mcost(x[0]);h+='<div class="it"><span>'+x[1]+' Lv.'+S.eq[x[0]]+'<small>'+x[2]+'</small><small>ใช้ 🟠'+c.cu+' ⚙️'+c.fe+(c.au?' 🟡'+c.au:'')+' 💰'+c.coin+'</small></span>'+A("mup",x[0],"อัปเกรด","b",!mcan(x[0]))+'</div>'});h+='</div>'}
+ if(S.tab=="fish"){h+=fishUI()}
+ if(S.tab=="animal"){h+=anUI()}
+ if(S.tab=="fer"){h+=ferUI()}if(S.tab=="house"){h+=houseUI()}if(S.tab=="fam"){h+=famPage()}
+ h+='</div><div class="msg">'+S.msg+'</div>';
+ var pn=S.pend.length;
+ h+='<button class="send go'+(pn?'':' idle')+'" onclick="nap()"><span class="sl"><span class="si">😴</span><span><b>จบวัน · นอนหลับ</b><small>'+(pn?'ส่ง '+pn+' การกระทำให้ AI เล่าเช้าวันใหม่':'ส่งให้ AI เล่าเช้าวันใหม่')+'</small></span></span>'+(pn?'<span class="bd">'+pn+'</span>':'<span class="ar">›</span>')+'</button>';
+ if(!owner()||PV===false)h+=gBar();
+ h+='<div style="text-align:right;margin-top:8px"><button class="b o" style="padding:6px 10px;font-size:.85em" onclick="armReset()">'+(S.arm?"ยืนยัน?":"รีเซ็ต")+'</button></div>';
+ document.getElementById("app").innerHTML=h}
+function hardReset(){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();fix();save();draw()}
+var _draw=draw;draw=function(){try{_draw();navSync()}catch(e){document.getElementById("app").innerHTML='<div style="padding:8px">⚠️ เกิดข้อผิดพลาด: '+String(e.message).replace(/</g,(_a+"lt;"))+'<br><br><button class="b" onclick="hardReset()">ล้างเซฟของแชทนี้แล้วเริ่มใหม่</button></div>'}};
+S.dd=false;draw();
+</script><script src="system.js"></script></body></html>

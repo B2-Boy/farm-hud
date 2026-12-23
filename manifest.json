@@ -1,0 +1,13 @@
+{
+    "display_name": "Farm HUD (เกษตรตามใจพี่)",
+    "loading_order": 100,
+    "generate_interceptor": "farmHudInterceptor",
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "B2-Boy",
+    "version": "1.0.0",
+    "homePage": "https://github.com/B2-Boy/farm-hud",
+    "auto_update": true
+}
